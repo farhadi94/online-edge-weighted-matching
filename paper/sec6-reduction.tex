@@ -1,0 +1,66 @@
+\section{From local tests to the competitive ratio}\label{sec:reduction}
+
+In this section we specify the planner and prove \cref{thm:main} assuming the following per-arrival statement, whose proof occupies \cref{sec:intervals,sec:concentration,sec:verification}.
+
+\begin{proposition}[Per-arrival feasibility]\label{prop:capacity}
+Fix the planner's past actions and the current arrival. For every $p\in\Delta$ there are a selection vector $d\in\Delta$ and controls for all vertices such that, for every real vertex $i$:
+\begin{itemize}[itemsep=1pt]
+\item if $d_i=0$ then $p_i=0$;
+\item if $d_i>0$, all four mesh tests $(b,s,\sigma)$ with $b=p_i$, $s\in\{0,1-p_i\}$ and $\sigma\in\{0,1\}$ pass (\cref{def:meshtest}).
+\end{itemize}
+\end{proposition}
+
+Note that the proposition does not depend on the weights of the arrival: it covers both values of $\sigma$ at every level and every possible state $(q,X)$ and law of $v$.
+
+\subsection{The row game}
+
+The dummy vertex has zero weight, zero potential and zero gain, so we only track real vertices. Let
+\[
+  \DD=\Big\{(p,s)\in\mathbb R_{\ge0}^{2n}:\ \sum_i p_i\le1,\quad p_i+s_i\le1\ \text{for all } i\Big\}.
+\]
+For an action $\xi$ of the planner on the current arrival, write $G^\xi$ for the expected increase of $\sum_iR_i$ and $\Phi_i^\xi$ for the expected potential of $i$ after the arrival, both computed for the fixed past actions followed by $\xi$. The payoff of $\xi$ against $(p,s)\in\DD$ is
+\begin{equation}\label{eq:game}
+ P(\xi,p,s)=G^\xi+\sum_{i\in L}\Big[p_i\big(\Phi_i-\gamma w_i\big)+s_i\big(\Phi_i-\Phi_i^\xi\big)\Big].
+\end{equation}
+This is the expected version of the invariant~\eqref{eq:overview-invariant} for a fractional benchmark.
+
+\begin{lemma}\label{lem:pointwise}
+For every $(p,s)\in\DD$ there is an action $\xi$ with $P(\xi,p,s)\ge0$.
+\end{lemma}
+
+\begin{proof}
+Put the missing probability $1-\sum_ip_i$ on the dummy and apply \cref{prop:capacity}. For $d_i>0$, the tests pass at $s=0$ and $s=1-p_i$, hence at every $s_i\in[0,1-p_i]$ by \cref{rem:convex}. By \cref{lem:score}, each real vertex contributes a nonnegative amount to~\eqref{eq:game}, and $\sum_i\mathrm{gain}_i=G^\xi$.
+\end{proof}
+
+\begin{lemma}[Minimax]\label{lem:minimax}
+There are finitely many actions $\xi_1,\dots,\xi_K$ and probabilities $\lambda_1,\dots,\lambda_K\ge0$ with $\sum_k\lambda_k=1$ such that $\sum_k\lambda_kP(\xi_k,p,s)\ge0$ for every $(p,s)\in\DD$ simultaneously.
+\end{lemma}
+
+\begin{proof}
+An action is a vector $d\in\Delta$ together with the values of finitely many controls at the $N+1$ breakpoints, one control for each vertex and each realization of $\pi$; the constraints~\eqref{eq:z} are linear, so the set of actions is compact. The quantities $G^\xi$ and $\Phi_i^\xi$ are continuous in $\xi$. Indeed, for the fixed past actions the current values and records take finitely many values; by \cref{lem:posterior} the gain and the branch probabilities and values are continuous functions of $(x,t,Z)$; and the new potential is, at each of the finitely many level intervals, a maximum of finitely many expressions of the form $\E[F(\cdot)]$, where by \eqref{eq:branches} each term is a weighted perspective $z\,G(\tilde q/z)$ of a bounded convex function, which is continuous including at $z=0$. A vertex with $d_i=0$ has the trivial control and an unchanged posterior.
+
+Let $c(\xi)=(G^\xi,(\Phi_i-\Phi_i^\xi)_{i\in L})$ and let $K$ be the convex hull of $\{c(\xi)\}$, a compact convex subset of $\mathbb R^{n+1}$. The payoff $P$ is an affine function of $c$ and of $(p,s)$. By \cref{lem:pointwise}, $\min_{(p,s)\in\DD}\max_{c\in K}P\ge0$, so by the minimax theorem~\ref{tool:minimax} some $c^*\in K$ satisfies $P(c^*,p,s)\ge0$ for all $(p,s)\in\DD$. By Carath\'eodory's theorem $c^*$ is a finite convex combination of points $c(\xi_k)$.
+\end{proof}
+
+\subsection{The algorithm and the proof of the main theorem}
+
+\begin{algorithm}[h]
+\caption{The online algorithm (existential version)}\label{alg:main}
+\begin{algorithmic}[1]
+\State draw the permanent keys $\theta_i$ for all $i\in L\cup\{0\}$ and the phantom (selection layer)
+\For{each arrival with weights $(w_i)_{i\in L}$}
+  \State \textbf{planner:} compute the potentials $\Phi_i$ and, for every action $\xi$, the quantities $G^\xi,\Phi^\xi_i$ for the past actions; choose a mixture as in \cref{lem:minimax}; sample an action $\xi=(d,Z)$ from it using the planner's own randomness
+  \State \textbf{selection layer:} run \cref{alg:scan} with the action $\xi$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+The planner never looks at the selection layer's randomness; it only needs the law of the selection layer, which is a known function of the planner's past actions. This version of the algorithm takes exponential time; \cref{sec:poly} explains how to implement it in expected polynomial time with an arbitrarily small loss.
+
+\begin{proof}[Proof of \cref{thm:main}, ratio part]
+Fix a maximum-weight matching $\OPT$. For the $k$-th arrival, let $p^{(k)}_i=1$ if $\OPT$ matches this arrival to $i$, and $s^{(k)}_i=1$ if $\OPT$ matches $i$ to a later arrival; all other entries are zero. Then $(p^{(k)},s^{(k)})\in\DD$. Let $\Xi_k$ denote the planner's actions on the first $k-1$ arrivals, and write $\Phi_i^{(k)}$ for the potential of $i$ before arrival $k$, which is a function of $\Xi_k$. Since the planner's randomness is independent of the selection layer, conditional on $\Xi_{k+1}$ the selection layer has exactly the law used to define $G^{\xi_k}$ and $\Phi_i^{\xi_k}=\Phi_i^{(k+1)}$. By \cref{lem:minimax},
+\[
+  \E\Big[\mathrm{gain}_k+\sum_{i}\Big(p^{(k)}_i\big(\Phi_i^{(k)}-\gamma w_{ik}\big)+s^{(k)}_i\big(\Phi_i^{(k)}-\Phi_i^{(k+1)}\big)\Big)\Big]\ \ge\ 0 .
+\]
+Sum over $k$. For a vertex $i$ that $\OPT$ matches to arrival $k_i$, the potential terms add up to $\sum_{k<k_i}(\Phi_i^{(k)}-\Phi_i^{(k+1)})+\Phi_i^{(k_i)}-\gamma w_{ik_i}=\Phi_i^{(1)}-\gamma w_{ik_i}=-\gamma w_{ik_i}$, because all initial potentials vanish. Vertices not used by $\OPT$ contribute nothing. Hence $\E[\ALG]\ge\gamma\,\OPT=0.6\,\OPT$.
+\end{proof}

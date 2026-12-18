@@ -1,0 +1,114 @@
+\section{The selection layer}\label{sec:scan}
+
+The algorithm consists of two layers. The \emph{allocation layer} (the \emph{planner}) sees the input and its own past decisions, but never the internal randomness of the selection layer. At every arrival it chooses an \emph{action}, which tells the \emph{selection layer} with which probabilities to offer the arrival to the vertices and how to correlate. The selection layer then assigns the arrival. In this section we fix the planner's actions arbitrarily and study the selection layer. The planner is specified in \cref{sec:reduction}.
+
+\subsection{Order, key classes and controls}
+
+\paragraph{The permanent order.} Before the first arrival, each vertex $i\in L\cup\{0\}$ draws an independent uniform key $\theta_i\in[0,1]$. On every arrival the vertices are scanned in increasing order of keys; we write $j\prec i$ if $j$ is scanned before $i$. The \emph{key class} $\tau(i)\in\{1,2,3,4\}$ of $i$ is the bin containing $\theta_i$ for the cut points
+\[
+  0,\ 0.09,\ 0.24,\ 0.50,\ 1 .
+\]
+We write $\pi$ for the order together with all key classes. This is finite data; equivalently, one may draw independent classes and order the vertices uniformly within classes.
+
+\paragraph{Actions.} An action consists of a selection vector $d\in\Delta$ and, for each vertex $i$ with $d_i>0$ and each realization of $\pi$, a \emph{control} function $Z=Z_{i,\pi}$. The planner may base its action on the input revealed so far, on its own previous actions, and on its own random choices, which are independent of the selection layer. For the vertex $i$ we write
+\[
+  t=d_i,\qquad x=\sum_{j\prec i}d_j,\qquad y=x+t .
+\]
+
+\begin{definition}[Controls]\label{def:control}
+Fix the \emph{mesh} $v_k=k/N$, $0\le k\le N$, with $N=20$. A \emph{control} for vertex $i$ is a continuous piecewise linear function $Z:[0,1]\to\mathbb R$ with breakpoints in $\{1-v_k\}$ such that
+\begin{equation}\label{eq:z}
+ Z(0)=0,\qquad Z(1)=t,\qquad 0\le Z'\le y,\qquad Z(r)\ge t\,r .
+\end{equation}
+\end{definition}
+
+Every control satisfies $tr\le Z(r)\le\min(t,yr)$. Convex combinations of controls for the same $(t,x)$ are controls. We use the following family. For $\eta\ge0$, define $Z_\eta$ by its values at the breakpoints and linear interpolation:
+\begin{equation}\label{eq:smooth}
+ Z_\eta(1-v)=t(1-v)+\min\{tv,\ x(1-v),\ xv/\eta\},
+\end{equation}
+where the last term is omitted if $\eta=0$. Thus $Z_0(r)=\min\{t,yr\}$ at the breakpoints, the \emph{basic control} of \cref{sec:overview-scan}. For $\eta>0$ we require $\eta t\le 1-t$. When $x\ge\eta t$ the third term is inactive and $Z_\eta=Z_0$; when $0\le x\le\eta t$, $Z_\eta$ is the linear interpolation in $x$ between the basic controls at $x=0$ and at $x=\eta t$. In particular, $Z_\eta$ satisfies \eqref{eq:z}. The \emph{smoothed} controls $Z_\eta$ correlate less when the predecessor mass is tiny; the point is that at each breakpoint, $Z_\eta$ is concave in $x$ (used in \cref{lem:maj}) and even jointly concave in $(x,t)$ for fixed $\eta$ (used to interpolate in $t$ in \cref{app:marked}). Every vertex uses a single control for all levels.
+
+\subsection{The scan}
+
+Before an arrival, let $R_i$ be the current value of $i$ and let $\HH_i$ be the \emph{record} of $i$, defined below. Initially $R_i=0$ and $\HH_i=\pi$. The records have two properties that we maintain by induction: they are \emph{nested}, i.e., $\HH_j$ is determined by $\HH_i$ whenever $j\prec i$, and $\HH_i$ determines the current values of all vertices $j\prec i$.
+
+Let $U_i$ be the conditional quantile of $R_i$ given $\HH_i$, where an atom is resolved by an independent uniform draw within its quantile interval. Then $U_i$ is uniform on $[0,1]$ given $\HH_i$, and for every level $w>0$, setting
+\begin{equation}\label{eq:vr}
+  v=\Pr(R_i\ge w\mid\HH_i),\qquad r=1-v ,
+\end{equation}
+the events $\{R_i<w\}$ and $\{U_i\le r\}$ agree almost surely. We call $v$ the \emph{conditional coverage} of $i$ at level $w$.
+
+\begin{algorithm}[h]
+\caption{Selection layer for one arrival with weights $(w_i)_{i\in L}$, given an action $(d,Z)$}\label{alg:scan}
+\begin{algorithmic}[1]
+\State $J\gets\bot$ \Comment{tentative winner}
+\For{each vertex $i\in L\cup\{0\}$ in increasing order of key $\theta_i$}
+  \If{$d_i>0$}
+    \State compute $x=\sum_{j\prec i}d_j$, $y=x+d_i$, and the control $Z=Z_{i,\pi}$
+    \State compute the conditional quantile $U_i$ of $R_i$ given $\HH_i$
+    \State with probability $Z'(U_i)/y$ (fresh coin): set $\chi_i\gets1$ and $J\gets i$ \Comment{$i$ enters}
+    \State otherwise $\chi_i\gets0$
+  \Else\ $\chi_i\gets0$ \Comment{zero selection probability: skipped}
+  \EndIf
+\EndFor
+\State assign the arrival to $J$ (discard it if $J$ is the dummy); set $R_J\gets\max(R_J,w_J)$
+\State for every $i$: $\HH_i\gets\big(\HH_i,\ (\chi_j)_{j\prec i},\ K_i\big)$ where $K_i=J$ if $J\prec i$ and $K_i=\bot$ otherwise
+\end{algorithmic}
+\end{algorithm}
+
+The vertex with the first positive $d_i$ in the order has $x=0$, hence $y=t$ and $Z(r)=tr$ by \eqref{eq:z}; it enters with probability one. So $J$ is always a vertex after the loop. Note that $K_i=\bot$ means that the winner is $i$ itself or comes after $i$; this is different from a dummy win.
+
+\subsection{The two-branch posterior}
+
+\begin{lemma}[Scan lemma]\label{lem:posterior}
+Fix the planner's actions. The updated records are nested and determine the current values of all earlier vertices. Consider a vertex $i$ with $d_i=t>0$, a level $w>0$, and let $\sigma=\ind[w\le w_i]$ indicate whether the arrival is relevant for $i$ at level $w$. Conditional on $\HH_i$:
+\begin{enumerate}[label=(\roman*)]
+\item $i$ wins the arrival with probability $t$, and wins while being uncovered at level $w$ with probability $Z(r)$; hence the expected increase of $\ind[R_i\ge w]$ is $\sigma Z(r)$;
+\item the new conditional coverage $v'=\Pr(R'_i\ge w\mid\HH'_i)$ takes one of two values:
+\begin{equation}\label{eq:branches}
+\begin{array}{c@{\qquad}c@{\qquad}l}
+\toprule
+\text{event}&\text{probability}&\text{new conditional coverage}\\
+\midrule
+K_i\ne\bot\ (\text{an earlier vertex won}) &x & v_1=1-\dfrac{yr-Z(r)}{x}\\[8pt]
+K_i=\bot\ (\text{$i$ or a later vertex won}) &1-x & v_0=1-\dfrac{(1-y)r+(1-\sigma)Z(r)}{1-x}\\
+\bottomrule
+\end{array}
+\end{equation}
+(branches of probability zero are omitted).
+\end{enumerate}
+A vertex with $d_i=0$ keeps its conditional coverage: $v'=v$.
+\end{lemma}
+
+\begin{proof}
+A later record determines every earlier $K_j$ and the winner whenever it precedes the vertex, so nestedness and the claim about current values follow by induction.
+
+Fix $\HH_i$. The entry bits of the vertices before $i$ depend only on their records, current values (all determined by $\HH_i$), tie-breaking draws and fresh coins; adding these to the conditioning does not change the conditional law of $R_i$ and $U_i$. The vertex $i$ enters with probability $\int_0^1 Z'(u)/y\,du=t/y$. Next, we claim that whoever is the tentative winner right after $i$ is scanned, it survives all later vertices with probability exactly $y$, even conditional on everything up to and including the scan of $i$. Indeed, a later active vertex $j$ with prefix sums $x'\to y'=x'+d_j$ enters with probability $d_j/y'$ given everything before it, including $R_i$ and the entry decision of $i$: by the previous argument applied to $j$, $U_j$ is uniform given $\HH_j$ and the earlier entry decisions, while $R_i$ is determined by $\HH_j$. Hence the tentative winner survives it with probability $x'/y'$; iterated conditioning gives the product of these ratios over all later active vertices, which telescopes to $y$ since the last prefix sum is $1$. Therefore $\Pr(J=i\mid\HH_i)=y\cdot t/y=t$, and
+\[
+ \Pr(J=i,\ R_i<w\mid\HH_i)=y\int_0^r \frac{Z'(u)}{y}\,du=Z(r).
+\]
+This proves (i), since $R_i$ increases past $w$ exactly when $J=i$, $R_i<w$ and $w\le w_i$. Similarly, $\Pr(J\succ i,\ R_i<w\mid\HH_i)=(1-y)r$, because the entry decisions after $i$ do not depend on $R_i$ given the information before them, and the probability that some later vertex wins is $1-y$. Consequently
+\[
+ \Pr(J\prec i,\ R_i<w\mid\HH_i)=r-Z(r)-(1-y)r=yr-Z(r).
+\]
+Moreover $\Pr(J\prec i\mid\HH_i)=x$. The identity of an earlier winner is determined by the earlier entry bits, so the only additional information about $R_i$ in $\HH'_i$ is the event $\{J\prec i\}=\{K_i\ne\bot\}$. On $\{K_i\ne\bot\}$, $R_i$ does not change, which gives $v_1$. On $\{K_i=\bot\}$, $R'_i<w$ holds exactly when $R_i<w$ and either a later vertex wins, or $i$ wins and the arrival is irrelevant at level $w$; this gives $v_0$. Finally, if $d_i=0$ then $i$ cannot win and the same survival argument shows that $\{J\prec i\}$ is independent of $R_i$ given $\HH_i$ and the earlier coins, so $v'=v$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+   st/.style={rectangle,rounded corners=3pt,draw=ink,fill=softer,thick,align=center,font=\footnotesize,inner sep=5pt},
+   lab/.style={font=\scriptsize,align=center}]
+\node[st] (o) at (0,0) {before the arrival:\\ conditional coverage $v$\\ ($r=1-v$)};
+\node[st] (a) at (6.2,1.1) {an earlier vertex won:\\ $v_1=1-\dfrac{yr-Z(r)}{x}\ \ \ge v$};
+\node[st] (b) at (6.2,-1.1) {$i$ or a later vertex won:\\ $v_0=1-\dfrac{(1-y)r+(1-\sigma)Z(r)}{1-x}$};
+\draw[-{Latex},thick] (o.east) -- node[above,lab,sloped]{prob.\ $x$} (a.west);
+\draw[-{Latex},thick] (o.east) -- node[below,lab,sloped]{prob.\ $1-x$} (b.west);
+\end{tikzpicture}
+\caption{The two-branch update of the conditional coverage of a vertex $i$ at one level (\cref{lem:posterior}). The expected new coverage is $v+\sigma Z(r)$. If an earlier vertex won, $i$ did not enter, which makes high values of $R_i$ more likely: $v_1\ge v$ because $Z(r)\ge tr$.}
+\label{fig:branches}
+\end{figure}
+
+\begin{remark}[Modularity]\label{rem:modular}
+The branch formulas \eqref{eq:branches} for vertex $i$ involve only $x$, $t$ and $i$'s own control. In particular, the controls of different vertices can be chosen independently of each other; we use this in \cref{sec:intervals}.
+\end{remark}

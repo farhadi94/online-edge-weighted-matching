@@ -1,0 +1,88 @@
+\section{Benchmark intervals and a fixed point}\label{sec:intervals}
+
+In this section and the next we prove \cref{prop:capacity}. Throughout, $d\in\Delta$ is a candidate selection vector, $i$ is the vertex under test with $t=d_i>0$, and $W=1-t$. The \emph{rival list} of $i$ is the multiset $\{d_j:j\ne i\}$, which includes the dummy and has total $W$. For a fixed order, the predecessor mass $x$ is the sum of the rivals that precede $i$; the other vertices enter the tests of $i$ only through the joint law of $x$ and the rival bits.
+
+\subsection{Constants}
+
+We use $M=0.66$ and $\delta=0.49$. Depending on $t$, the following table gives a \emph{bridge ratio} $\eps$, the smoothing parameter $\eta$ of \eqref{eq:smooth}, and a width $\hat a$ used only in the verification of unmarked tests (\cref{app:endpoints}). Both endpoints of each range are checked.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+range of $t$&$(0,.02]$&$(.02,.05]$&$(.05,.08]$&$(.08,.11]$&$(.11,.15]$&$(.15,.2]$&$(.2,.245]$&$(.245,.66]$\\
+\midrule
+bridge ratio $\eps$ &$0.630$&$0.670$&$0.700$&$0.735$&$0.755$&$0.770$&$0.790$&$0.800$\\
+smoothing $\eta$ &$0.60$&$0.45$&$0.30$&$0$&$0$&$0$&$0$&$0$\\
+width $\hat a$ &$0.32$&$0.30$&$0.28$&$0.25$&$0.21$&$0.17$&$0.12$&$0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Informally, a vertex with selection probability $t$ will be able to afford every benchmark probability between $\delta t$ and $\eps t$ in a profile-independent way, and benchmark probabilities above $\eps t$ (up to at most $t/M$) depending on the profile.
+
+\subsection{Concentrated rival lists are harder}
+
+\begin{lemma}[Majorization]\label{lem:maj}
+Suppose the rival list of $i$ is majorized by a list $r^*$ of the same total $W$ (\ref{tool:maj}). The tests on $r^*$ are those of a vertex with selection probability $t$ that has one rival for each positive entry of $r^*$, in addition to the phantom; zero entries are dropped.
+\begin{enumerate}[label=(\alph*)]
+\item If a marked test is passed on $r^*$ by the control $Z_\eta$, then it is passed on the actual rival list by $Z_\eta$ with the same $\eta$.
+\item If a collection of tests (of both marks) is passed on $r^*$ by given controls, then it is passed on the actual rival list by suitable averages of these controls.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First, the new-potential term $-s\PP_\sigma G_B(v)=-s\big[xG_B(v_1)+(1-x)G_B(v_0)\big]$ is jointly concave in $(x,Z)$ at a fixed $v$: by \eqref{eq:branches}, $xG_B(v_1)$ and $(1-x)G_B(v_0)$ are perspectives of the convex function $G_B$ evaluated at arguments affine in $(x,Z)$. For a marked test, the score is nondecreasing in $Z$: increasing $Z$ by $\zeta$ increases the gain by $\zeta$, increases $xG_B(v_1)$ by at most $\zeta$ (the slopes of $G_B$ are at most $1$), and leaves the other branch unchanged. Since $Z_\eta$ is concave in $x$ at each breakpoint, the marked score with $Z_\eta$ is concave in $x$ at each mesh point.
+
+By~\ref{tool:maj}, the actual rival list is a convex combination of permutations of $r^*$ (padded with zeros; the positive entries of $r^*$ fit into the rival population by the prefix inequality at the last actual rival). For a fixed new rival $B$, each permuted list passes its own test, by relabeling; the test allows every choice of $B$, including a rival with zero selection probability, and arbitrary old laws at each order. At each order the actual predecessor mass $x$ is the same convex combination of the predecessor masses of the permuted lists. Applying concavity at each mesh point and taking expectations gives (a). The old-rival distributions are transported along the permutations and averaged; this is allowed because the old potential is a maximum over rivals taken after the expectation, which dominates every average. For (b), average the controls with the same weights at each order; the averaged control satisfies~\eqref{eq:z} with $y=x+t$, and joint concavity in $(x,Z)$ now applies to both marks. The permutation weights do not depend on the level, the mark or the new rival.
+\end{proof}
+
+Two lists play a special role: the single rival $[W]$, which majorizes every rival list, and
+\[
+   r^0=\big(\min(M,W),\ \pos{W-M}\big),
+\]
+which majorizes every rival list whose entries are at most $M$.
+
+\subsection{Three finite families of interval tests}
+
+The following statements are verified by the exact computation described in \cref{app:endpoints}.
+\begin{enumerate}[label=(E\arabic*),leftmargin=*,itemsep=2pt]
+\item\label{E1} On the single-rival list $[W]$, the basic control $Z_0$ passes all tests at $b=\delta t$, for every $t\in(0,1]$. The marked terminal test also passes at $t=M$, $b=1$.
+\item\label{E2} For $0<t\le M$, on the list $r^0$, the basic control $Z_0$ passes the unmarked continuation test at $b=\delta t$ and the marked continuation test at $b=\eps t$.
+\item\label{E3} If all selection probabilities are at most $M$, then the control $Z_\eta$ (with $\eta$ from the table) passes the unmarked continuation test at $b=\eps t$ on the actual rival list, whatever it is.
+\end{enumerate}
+On $[W]$ and on $r^0$ the smoothed controls with the tabulated parameters coincide with $Z_0$: smoothing is used only for $t\le0.08$ and acts only when $0<x<\eta t$, while for these $t$ every positive predecessor mass of these lists is at least $1-M-0.08=0.26>\eta t$.
+
+\paragraph{Terminal tests come for free.} In a terminal test the benchmark never uses $i$ again, so the test only compares the current gain with $\gamma b$ (plus a nonnegative old potential). Such a comparison is easy as long as $b\le t/M$, and a single computed instance suffices. Precisely, the marked terminal test of~\ref{E1} at $(t,b)=(M,1)$ implies the marked terminal test for every $b\le\min(1,t/M)$ and every control used in this paper. Indeed, at each breakpoint, $Z_\eta$ and all our averaged controls lie above the chord of $Z_0$ between $x=0$ and $x=W$, whose values at the two ends satisfy, for $b>0$,
+\[
+ \frac{t(1-v)}{b}\ge M(1-v),\qquad \frac{\min(t,1-v)}{b}\ge\min(M,1-v).
+\]
+For $W>0$ use as old rival $A$ a vertex drawn with probabilities $d_j/W$; at a fixed order its bit is one with probability $x/W$, so the old term divided by $b$ uses exactly the same chord weights. The old laws may be minimized independently for each class and chord end, and given the key $\theta_i$ the average of $x/W$ is $\theta_i$; this is precisely the single-rival test with that rival as old rival. When $W=0$ any independent rival (for instance the phantom) works, and the gain $1-v$ dominates both terminal gains. The case $b=0$ is immediate.
+
+\subsection{The intervals}
+
+\paragraph{One dominant vertex.} If some $d_i\ge M$, it is unique since $M>\frac12$. Give this vertex the interval $[\delta t,1]$ and every other vertex the single point $\{\delta d_j\}$, all with controls averaged from $[W]$ as in \cref{lem:maj}(b). At $b=\delta t$ all tests pass by~\ref{E1}. At $b=1$ only the terminal test is needed ($s\le1-b=0$), and it passes by the terminal comparison since $t/M\ge1$. By \cref{rem:convex}, all tests pass on the triangle spanned by $(b,s)\in\{(\delta t,0),(\delta t,1-\delta t),(1,0)\}$, i.e., for all $b\in[\delta t,1]$ and $s\in[0,1-b]$. The upper ends sum to at least one.
+
+\paragraph{All vertices small.} Suppose all $d_j\le M$.
+\begin{itemize}[itemsep=2pt]
+\item For $b\in[\delta t,\eps t]$, use controls averaged from $r^0$. At $b=\delta t$, the marked tests on $r^0$ follow from~\ref{E1} and \cref{lem:maj}(a) applied to $r^0$ (which is majorized by $[W]$), and the unmarked continuation test from~\ref{E2}. At $b=\eps t$, marked continuation holds by~\ref{E2} and unmarked continuation by monotonicity in $b$. Terminal tests hold by the terminal comparison, as $\eps t\le0.8t\le t/M$. By \cref{rem:convex}, all tests pass in between (the control is the same at both ends), and \cref{lem:maj}(b) transfers them to the actual rival list.
+\item For $b\ge\eps t$, use $Z_\eta$ on the actual profile. Marked continuation holds at $b=\eps t$ by~\ref{E2} and \cref{lem:maj}(a); unmarked continuation holds by~\ref{E3} and monotonicity.
+\end{itemize}
+Hence vertex $i$ can afford every $b\in[\delta t,B_i]$, provided the \emph{upper offer} $B_i$ satisfies
+\begin{equation}\label{eq:remaining}
+ \delta t\le B_i\le t/M,\qquad \text{and, if }B_i>\eps t,\ \text{the marked continuation test passes at } b=B_i
+\end{equation}
+with control $Z_\eta$ on the actual profile. (A passing test at an even higher $b$ also suffices, by \cref{rem:convex} applied between the bridge point $\eps t$ and that $b$.) The controls of different vertices can be chosen independently (\cref{rem:modular}). The remaining task, solved in \cref{sec:concentration}, is to find upper offers with
+\begin{equation}\label{eq:sumone}
+ \sum_i B_i\ \ge\ 1 .
+\end{equation}
+
+\subsection{Inverting the intervals}
+
+\begin{lemma}[Fixed point]\label{lem:fixed}
+Suppose that for every $d\in\Delta$ each vertex $i$ has an interval $[\delta d_i,u_i(d)]$ of affordable benchmark probabilities, where $\delta d_i\le u_i(d)$, $Mu_i(d)\le d_i$, $\sum_iu_i(d)\ge1$, and the correspondence $d\mapsto\mathcal Q(d)=\{q\in\Delta:\delta d_i\le q_i\le u_i(d)\ \forall i\}$ has a closed graph. Then for every $p\in\Delta$ there is $d\in\Delta$ with $p\in\mathcal Q(d)$.
+\end{lemma}
+
+\begin{proof}
+$\mathcal Q(d)$ is convex and compact, and nonempty because $\sum_i\delta d_i\le1\le\sum_iu_i(d)$. Consider the correspondence $d\mapsto d+M(p-\mathcal Q(d))$. Its values sum to one, and for $q\in\mathcal Q(d)$ the coordinates satisfy $d_i+Mp_i-Mq_i\ge d_i-Mu_i(d)\ge0$, so it maps $\Delta$ into convex subsets of $\Delta$, with closed graph. By Kakutani's theorem~\ref{tool:kakutani} it has a fixed point $d\in d+M(p-\mathcal Q(d))$, which means $p\in\mathcal Q(d)$.
+\end{proof}
+
+In our construction, $u_i(d)$ is the largest upper end offered to $i$ by any of the finitely many rules that apply to $d$ (the dominant-vertex rule if $\max_jd_j\ge M$, and the region rules of \cref{sec:concentration} if $\max_jd_j\le M$). Each rule applies on a closed set of profiles and offers a continuous upper end there, so the graph of $\mathcal Q$ is closed; the bounds $\delta d_i\le u_i\le d_i/M$ are part of~\eqref{eq:remaining}. At the fixed point, every vertex with $p_i>0$ has $d_i\ge Mp_i>0$, and every vertex with $d_i>0$ passes all its tests at $b=p_i$. This proves \cref{prop:capacity}, given~\eqref{eq:sumone}. \Cref{app:fixedpoint} shows that the fixed point can also be computed exactly by linear programming, which is needed for the polynomial-time implementation.

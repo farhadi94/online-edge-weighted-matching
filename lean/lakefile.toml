@@ -1,0 +1,36 @@
+name = "matching_06"
+version = "0.1.0"
+defaultTargets = ["UL"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.27.0"
+
+# Sion's minimax theorem, used by cit_t4 and lem_6_3.
+[[require]]
+name = "TraceSqrt"
+git = "https://github.com/renatoppl/trace-square-root"
+rev = "8b3d893ab6931d6f792d4deae2702fb567f545d6"
+
+[[lean_lib]]
+name = "UL"
+
+# Kakutani fixed-point theorem, from https://github.com/harfe/fixed-point-theorems-lean4 (MIT), used by cit_t3.
+[[lean_lib]]
+name = "Vendor"
+
+# Mathlib-free computable port of `marked.cpp` (claim (V5)) and its fast version, precompiled to a shared library so
+# that `native_decide` (UL/Proof/clm_v5/Shard*.lean) runs it as native code. Lake resolves a
+# module to the *last* declared library containing it, so this library (declared after `UL`)
+# owns the module.
+[[lean_lib]]
+name = "V5Core"
+roots = ["UL.Proof.clm_v5.CheckerCore", "UL.Proof.clm_v5.CheckerFast"]
+precompileModules = true
+
+# Executable running the (V5) port on the certificate data files:
+# `lake exe v5check <path>/certificate/scan/opponent [tail|bridge|bank|small first last]`.
+[[lean_exe]]
+name = "v5check"
+root = "V5Main"

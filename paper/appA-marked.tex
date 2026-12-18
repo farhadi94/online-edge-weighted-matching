@@ -1,0 +1,65 @@
+\section{Verifying the marked continuation tests}\label{app:marked}
+
+This appendix explains how the program \ttt{marked.cpp} verifies the marked continuation test on the worst-case lists of the fixed boxes (\cref{sec:concentration}) and the allowance inequality~\eqref{eq:allow} on all auxiliary lists, for continuous selection probabilities, exposures, statistics $X$ and laws of $v$. On each segment of selection probabilities, the rival widths and the benchmark price are affine in $t$. We write $f$ for the allowance rate, which is zero for fixed boxes.
+
+\subsection{Segments and old rivals}
+
+For the count regions the segment data come directly from the table of auxiliary lists (\cref{sec:count}). For a fixed box, we split the range of $t$ at $h$, $H_-$, $H$ and at the points where the minimum in~\eqref{eq:prefix} changes its active term. For index $k$ these extra cuts are
+\[
+   1-kh-U,\qquad 1-kH-V,\qquad (k+1)h+U-kH-V
+\]
+whenever they are interior; it suffices to consider $kh<1$. Between cuts the prefix sums $D_k(t)$ have slopes $0$ followed by $-1$: for $t<h$ only the total has slope $-1$; for $h<t<H$ the only candidate with slope zero is the steepest line, of slope $H$ in $k$; and for $t>H$ all three candidates have slope $-1$. Hence exactly one rival has width of the form $c_0-t$ and all others are constant. For fixed boxes we use as price the chord of the values of~\eqref{eq:upper} at the two segment endpoints, rounded up to multiples of $10^{-12}$; by convexity of~\eqref{eq:upper} this price is at least $B(t)$, and interpolation with the bridge point suffices when $B(t)>\eps t$. All segments respect the breakpoints of the smoothing rule.
+
+\paragraph{Tilting the old rival.} At a segment endpoint and for a given new rival $B$, we draw the old rival from the rival list with probability $c\,t(1-t)$, proportionally to the rival widths, and set $A=B$ with the remaining probability. Here $0\le c\le4$ is supplied with the segment, and $c=3.3$ for fixed boxes. Compared with $A=B$, the old cost term changes by
+\begin{equation}\label{eq:tilt}
+   c\,t\big(x-(1-t)I_B\big)\big(F_{\tau,1,q}(v)-F_{\tau,0,q}(v)\big),
+\end{equation}
+which is affine in the predecessor mass $x$. For an interior selection probability we use the interpolated \emph{distributions} of the two segment endpoints; this is a valid choice even if the checker subdivides the segment differently at different exposures. These choices only certify expectation inequalities and play no role in the selection layer.
+
+\subsection{A lower polynomial for each order and mesh point}
+
+Split the exposure range $[0,Q]$ at the exposure knots and at the exposure knots shifted left by $t$ (where they remain in range); inside a segment of $t$ their order is fixed. Let $\lambda\in[0,1]$ interpolate the segment endpoints $t_0,t_1$, and let $\xi\in[0,1]$ interpolate between the two affine edges of an exposure strip. Both $q$ and $q'$ are bilinear in $(\lambda,\xi)$, and so are the table entries; this includes the strip where $q'=Q$.
+
+Fix one exposure edge. Write $F_{A,j},G_{B,j},a_j,a'_j$ for the old and new table data at exposure endpoint $j\in\{0,1\}$, and $Z_i,\PP_i,A_i$ for the gain, the marked posterior operator and the chosen old rival at segment endpoint $i\in\{0,1\}$; let $b_i$ be the price and $s_i=1-b_i$. For $k=0,\dots,3$ sum, over $i,j,r\in\{0,1\}$ with $i+j+r=k$,
+\begin{align}
+ Y_{ijr}(v)&= Z_i(1-v)+\E_{A_i}[F_{A_i,j}(v)]-s_r\PP_i G_{B,j}(v), \label{eq:cubic}\\
+ A_{ijr}(X)&=-\gamma b_r-a_jX+s_r a'_j\big(t_i+(1-t_i)X\big)-f\,t_i(1-X),\notag
+\end{align}
+and denote the sums by $Y_k$ and $A_k$. With $\psi_{m,k}(\lambda)=\lambda^k(1-\lambda)^{m-k}$, a lower bound on the score minus the required allowance is
+\[
+        \sum_{k=0}^3 \psi_{3,k}(\lambda)\big[Y_k(v)+A_k(X)\big].
+\]
+(The binomial factors are included in the sums over triples.) Indeed, first hold the interpolated costs and price fixed. By the perspective argument of \cref{lem:maj}, the gain minus the weighted post cost is jointly concave in $(x,t,Z)$ and nondecreasing in $Z$, and the breakpoint values of~\eqref{eq:smooth} are concave in $(x,t)$; so one may interpolate endpoint gains and posterior operators to obtain a lower bound. Expanding the three interpolations, including the choice of old rivals, gives~\eqref{eq:cubic}. The bound is affine across exposure edges at fixed $\lambda$.
+
+\subsection{Taking the expectation before minimizing over the common statistic}
+
+For a given $k$ and exposure edge, let $g_\pi$ be the lower convex envelope of the mesh values $Y_k(v)$ at the order and class $\pi$. Its value at $m$ is the minimum of $\E[Y_k]$ over mesh laws with mean $m$ (take the lower boundary of the convex hull of the points $(v,Y_k(v))$). Let $v_*$ be a minimizing mesh point of $g_\pi$. For $X\le u$,
+\begin{equation}\label{eq:split}
+ \min_{X\le m\le u} g_\pi(m)=
+    g_\pi(\max(X,v_*))+g_\pi(\min(u,v_*))-g_\pi(v_*).
+\end{equation}
+Both parts are linear between mesh points. Summing the first part over orders with their probabilities and adding $A_k(X)$ gives a function $\Gamma_1(X)$; summing the remaining two terms gives a nonincreasing function $\Gamma_2(u)$. The result is $\Gamma_1(X)+\Gamma_2(u)$. Summing over orders before minimizing over $X$ is exactly where we use that the mean bounds of \cref{lem:mean} involve the same $X$ for all orders.
+
+A support line of the lower hull of $\Gamma_1$ gives a bound in $X$: substitute a lower bound on $\ell(q)$ for $X$ if its slope is nonnegative, and an upper bound on $u(q)$ otherwise. Take a support line of $\Gamma_2$ at the upper bound on $u(q)$ as well. This gives a common affine lower bound
+\begin{equation}\label{eq:dual}
+                D_{kj}(l,u)=a_{kj}+b_{kj}l+c_{kj}u,\qquad b_{kj}\ge0,\ c_{kj}\le0,
+\end{equation}
+where $j=0,1$ now indexes the exposure edge. (If a rounded lower hull of $\Gamma_2$ has a positive support slope, it is also safe to evaluate that line at $l\le u$.) Write $l_{ir},u_{ir}$ for outward bounds on the two mean bounds at segment corner $i$ and exposure corner $r$; their bilinear interpolants are valid everywhere because $\ell$ is concave and $u$ is affine on the strip. For each $0\le k'\le4$ and $0\le j'\le2$ the checker verifies
+\begin{equation}\label{eq:finalcoeff}
+        \sum_{\substack{k+i=k'\\j+r=j'}} D_{kj}(l_{ir},u_{ir})\ \ge\ 0 .
+\end{equation}
+These are the coefficients of a lower polynomial in the nonnegative basis $\psi_{4,k'}(\lambda)\psi_{2,j'}(\xi)$, obtained by multiplying the expression of degree $(3,1)$ by the bilinear weights of the mean bounds. This proves the test on the whole cell. If the sufficient test fails, the checker subdivides in $\xi$ or $\lambda$ and recomputes; it reports a failure if it cannot verify the entire cell.
+
+\subsection{Covering the count plane}\label{app:layers}
+
+The program \ttt{layers.py} checks the two moving-threshold families separately. For \ttt{bank}, the bounds $n_0<40$ and $n_1<11$ follow from~\eqref{eq:project}, $n_0\ge n_1$ and $H\ge0.09$; for \ttt{small} we only need $n_0\le6$. In both families the checker starts with unit cells. On $n_1\in(m,m+1]$ the first count is at least $m+1$. Integer values $n_1\ge3$ can use the preceding strip. The line $n_1=2$ uses the strip starting at two, including a degenerate side when $2\le n_0\le3$, and the first strip also includes $n_1=1$. For \ttt{small} the cell $[6,7]\times[5,6]$ covers the last possible line. Each recursive step either uses a supplied cell or bisects every positive side. An omitted cell must have $H<0.09$ throughout, or require the unique largest probability to exceed $M$ throughout; the corner bounds for $H$ and $H+V$ suffice for these exclusions by the affine denominator in~\eqref{eq:project}. All bounds on possible values of $H$ and $H+V$ are rounded outwards.
+
+\paragraph{Locating the rounded lists.} For $t$ varying over an interval, the checker determines which rounded pairs can occur. For an original count interval $[a,a+d]$, a fully used layer subtracts one and an untouched layer subtracts zero; the remaining count then rounds to endpoints of the translated interval. For a partially used layer running from $c_0H$ to $c_1H$, a rounded count $k$ requires
+\[
+     a-k-\omega\ <\ \frac{t/H-c_0}{c_1-c_0}\ <\ a+d-k+\omega,
+\]
+because the rounding displacement is strictly less than $\omega$ for every pair of positive probability. Intersecting with $[0,1]$ and using the bounds on $H$ encloses $t$. Cases 2 and 3 use $H<t\le H+V$ and $t=H+V$ instead. The program tests all comparable pairs with coordinate differences at most $\omega$ on the overlap of their ranges of $t$, enforcing $k_0\ge\max(1,\lceil k_1\rceil)$, and $k_1\ge1$ outside case 3. Extra tests on overlapping boundaries are harmless.
+
+The common grid of selection probabilities consists of the multiples of $0.01$ in $[0,0.66]$ together with $0.125$. For each pair, every grid segment meeting the required range in positive length is checked in full. At a grid point, the pairs used together need a common segment. In cases 0 and 1 the positive own contribution and the strict displacement inequality give a lower range endpoint strictly below $t$, and case 2 has $H<t$; in these cases we use the segment on the left. Case 3 has the same range for every pair, extended by one grid unit if needed at a singleton. At a smoothing breakpoint we use the control and bridge of the selected segment; both bridge choices are checked at the breakpoint.
+
+\paragraph{The fee and price inequalities.} For~\eqref{eq:fee}, use the larger endpoint value of the distance $d_{ik}$, the larger endpoint value of $|p_i-p_k|/t$, and the right endpoint in $\max(\frac12,1-t/M)$: the first bound holds by convexity, and the second because an affine function divided by $t>0$ is monotone (at $t=0$ both prices vanish, and we use the right limit). For~\eqref{eq:polar}, subtract the two price demands from the available prices. This is a polynomial of degree at most three in $t$, since $H_k,U_k,V_k$ are affine in $t$. Use three endpoint indices for the explicit $t$ and prices, the coefficients $L$, and the hinges and excesses in $D$, and sum over triples whose indices sum to $m$, $0\le m\le3$. These four integer-scaled values multiply $\lambda^m(1-\lambda)^{3-m}$ at interpolation parameter $\lambda$. Requiring each value, before scaling, to be at least $6\cdot10^{-6}$ times the right endpoint of the segment suffices since $\binom{3}{m}\le3$; at a zero left endpoint the pure left term is zero and the other Bernstein weights sum to $1-(1-\lambda)^3\ge\lambda$. In fact the verifier checks~\eqref{eq:polar} with the stronger right side $p_i+p_k-2\cdot10^{-6}t$; this margin is used only in \cref{app:fixedpoint}.

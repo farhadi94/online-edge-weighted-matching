@@ -1,0 +1,56 @@
+\section{The finite verification}\label{sec:verification}
+
+The proof of \cref{prop:capacity} in \cref{sec:intervals,sec:concentration} uses the following finite list of facts about explicit data:
+\begin{enumerate}[label=(V\arabic*),leftmargin=*,itemsep=1pt]
+\item\label{V1} the cost table has the properties of \cref{def:table};
+\item\label{V2} the interval tests \ref{E1}--\ref{E3};
+\item\label{V3} the covers of the dispersed and transition regions by the fixed boxes, and the bounds $B(t)\le t/M$ on them;
+\item\label{V4} the cover of the count plane by count regions, nonnegativity of $\alpha,\beta$ and of the list entries, and the price and fee inequalities~\eqref{eq:polar} and~\eqref{eq:fee};
+\item\label{V5} the marked continuation test on the worst-case lists of all fixed boxes, and the allowance inequality~\eqref{eq:allow} on all auxiliary lists.
+\end{enumerate}
+Each of these is a statement about \emph{continuous} parameters (the selection probability $t$, the exposure $q$, the statistic $X$, the laws of $v$, and so on). Turning them into finitely many checks is part of the mathematical proof, and we give it in full in \cref{app:marked,app:endpoints}. Here we summarize the principles.
+
+\paragraph{Principles of the reduction.}
+\begin{itemize}[itemsep=2pt]
+\item \emph{Few configurations.} By \cref{lem:maj}, only a small number of worst-case rival lists must be tested. For a given rival list, the joint law of the key class of the tested vertex and the positions of its rivals is an explicit finite mixture, whose weights are integrals of polynomials (\cref{app:integer}).
+\item \emph{Minimizing over laws.} For a fixed order, the minimum of a linear functional over mesh laws of $v$ with a prescribed mean is given by the lower convex envelope of its values at the mesh points. Because the constraint on the mean, $\E[v\mid\pi]\in[X,u(q)]$, uses the \emph{same} $X$ for every order, the minimum can be split into a part depending on $X$ and a part depending on $u(q)$; we sum over orders before minimizing over $X$ (\cref{app:marked}).
+\item \emph{Polynomials in the parameters.} Along a segment of selection probabilities and a strip of exposures, all quantities are polynomials of low degree in the two interpolation parameters, and joint concavity lets us interpolate gains and posterior operators. A polynomial is certified nonnegative on a box if its coefficients in the Bernstein basis are nonnegative; otherwise the box is subdivided.
+\item \emph{Exact arithmetic.} All decisions are made with integers or exact rationals. Every rounding is directed so that it weakens the inequality being proved (lower bounds rounded down, upper bounds up, intervals enlarged outwards). No optimization solver and no floating point number is involved in the verification. The constants were found with the help of a factor-revealing linear program, but this search plays no role in the proof.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{4.1cm}p{3.7cm}p{6.4cm}@{}}
+\toprule
+Check & Program and data & Coverage\\
+\midrule
+\ref{V1}, \ref{V2}: cost table and interval tests & \ttt{posterior-}\linebreak[0]\ttt{opponent.py}, cost table & all exposures and all selection probabilities in the ranges of \cref{sec:intervals}\\
+\ref{V3}: dispersed profiles & \ttt{tail-cover.py}, \ttt{tail.txt} & 269 boxes, 20 root ranges\\
+\ref{V3}: transition profiles & \ttt{bridge-cover.py}, \ttt{bridge.txt} & 15 boxes, 4 ranges\\
+\ref{V4}: \ttt{bank} family & \ttt{layers.py}, \ttt{bank.cells}, \ttt{bank.txt} & 231 regions, 12{,}437 segments, 93{,}542 pair tests\\
+\ref{V4}: \ttt{small} family & \ttt{layers.py}, \ttt{small.cells}, \ttt{small.txt} & 79 regions, 6{,}034 segments, 42{,}696 pair tests\\
+\ref{V5}: marked continuation & \ttt{marked.cpp} & 929{,}192 exposure-edge evaluations; about $5\cdot10^8$ grouped position and class cases, including subdivisions\\
+\bottomrule
+\end{tabular}
+\caption{The finite checks and the programs that perform them. All programs use exact integer or rational arithmetic.}
+\label{tab:checks}
+\end{table}
+
+\paragraph{What is proved by hand and what by computation.} The scan lemma, the mean bounds, the reduction to local tests, the minimax and fixed-point arguments, the majorization lemma, the price-curve construction and the rounding and interpolation lemmas (\cref{sec:scan,sec:potential,sec:reduction,sec:intervals,sec:concentration}) are proved in the text. The statements \ref{V1}--\ref{V5} are verified by computation, and the arguments that reduce each of them to the finitely many cases actually checked are given in \cref{app:marked,app:endpoints,app:integer}. The correspondence between programs and statements is shown in \cref{tab:checks}. The verifier is not a small independent proof checker: it consists of about 1{,}600 lines of Python and C++ that perform about $5\cdot10^8$ case evaluations, and its correctness is part of the trusted base of the proof as written here, together with the compiler and interpreter. (The formal proof of \cref{sec:lean} does not rely on these programs.) We therefore describe the arithmetic conventions in enough detail (\cref{app:integer}) for an independent reimplementation.
+
+\paragraph{Reproducibility.} The verifier and all data are available in the online repository.\footnote{\url{\repourl}} From its directory \ttt{paper/anc}, the command
+\begin{center}
+\ttt{bash certificate/scan/opponent/check.sh}
+\end{center}
+replays all checks and prints \ttt{PASS 0.60001}; any failed check aborts the run with a nonzero exit status. It requires Bash, Python~3.10 or later (no third-party modules) and a C++20 compiler with signed 128-bit integers, and it uses four parallel workers. Two replays on a laptop with an Apple silicon processor took 5 minutes and 16--18 seconds each. As a sanity check, the same interval checker run with the target $0.61$ instead of $\gval$ fails immediately (at the marked terminal test with $t=M$). The integer encodings of all data files are described in \cref{app:integer}.
+
+\subsection{Formal verification in Lean}\label{sec:lean}
+
+We have formalized the proof of \cref{thm:main} in Lean~4~\cite{MU21} with the library Mathlib~\cite{Mathlib20}. The formal proof is in the directory \ttt{lean} of the online repository. The formal statement says that for every number $n$ of offline vertices there is a randomized online algorithm, whose internal randomness does not depend on the input, such that $\E[\ALG]\ge0.6\cdot\OPT$ on every finite input. It uses only the definitions in the file \ttt{UL/Def/def\_2\_problem.lean}, which is short and can be compared directly with \cref{sec:prelim}. The theorem is \ttt{UL.T\_thm\_1\_1} in \ttt{UL/Final.lean}. The formal proof is complete: it contains no unproved statement (\ttt{sorry}) and declares no axioms of its own.
+
+\paragraph{The computation.} The formal proof does not trust the Python and C++ programs of \cref{tab:checks}. The checks \ref{V1}--\ref{V4} are evaluated by the Lean kernel. For the largest check, \ref{V5}, we wrote a version of \ttt{marked.cpp} in Lean, proved that if it returns true then \ref{V5} holds, and ran it inside Lean as compiled code, which takes about seven CPU hours. The formal proof also checks some elementary conditions on the parameters of the $284$ fixed boxes of \cref{sec:concentration} that \ttt{marked.cpp} relies on but does not test; for example, the two branches of the price curve~\eqref{eq:upper} do not cross strictly inside a tested segment.
+
+\paragraph{What is trusted.} The theorem depends on the three standard axioms of Lean (\ttt{propext}, \ttt{Classical.choice} and \ttt{Quot.sound}) and on two further axioms, \ttt{Lean.ofReduceBool} and \ttt{Lean.trustCompiler}, which state that compiled Lean code is evaluated correctly. The last two are used only for \ref{V5}. Hence one has to trust the Lean kernel and the Lean compiler, and to check that the formal statement, which is short, expresses \cref{thm:main}.
+
+\paragraph{Running time.} The polynomial-time implementation of \cref{sec:poly} is also formalized, in the file \ttt{UL/FinalPoly.lean}. There, running time is the expected bit cost of a program in a small programming language defined in the formalization, and the equivalence of this cost with Turing machine time is not formalized.

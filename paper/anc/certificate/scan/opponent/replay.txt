@@ -1,0 +1,195 @@
+Covered A_0.09 <= 0.145 using 269 rows and 20 root intervals
+Covered the fixed-threshold region using 15 rows and 4 intervals
+bank 231 regions, 12437 price segments, 93542 pair tests passed
+small 79 regions, 6034 price segments, 42696 pair tests passed
+Terminal 0 11
+Single unmarked 0 220
+Single unmarked 1 220
+Two unmarked 0 356
+Two unmarked 1 356
+Two unmarked 2 354
+Single low 0 639
+Single low 1 633
+Two bridge 0 23
+Two bridge 1 22
+Two bridge 2 22
+Unmarked phase rectangles 0 1/50 44
+Two bridge 0 23
+Two bridge 1 23
+Two bridge 2 22
+Unmarked phase rectangles 1/50 1/20 187
+Two bridge 0 24
+Two bridge 1 23
+Two bridge 2 22
+Unmarked phase rectangles 1/20 2/25 187
+Two bridge 0 69
+Two bridge 1 69
+Two bridge 2 64
+Unmarked phase rectangles 2/25 11/100 192
+Two bridge 0 65
+Two bridge 1 65
+Two bridge 2 63
+Unmarked phase rectangles 11/100 3/20 276
+Two bridge 0 84
+Two bridge 1 82
+Two bridge 2 82
+Unmarked phase rectangles 3/20 1/5 312
+Two bridge 0 63
+Two bridge 1 63
+Two bridge 2 61
+Unmarked phase rectangles 1/5 49/200 276
+Single bridge 0 218
+Single bridge 1 218
+Two bridge 0 102
+Two bridge 1 98
+Two bridge 2 98
+Unmarked phase rectangles 49/200 33/50 589
+Endpoint checks passed at 60001/100000
+Checking tail rows 1 through 75
+row 1 faces 744 arcs 194592 failures 0
+row 10 faces 8554 arcs 6455570 failures 0
+row 20 faces 17702 arcs 15630908 failures 0
+row 30 faces 27249 arcs 24908081 failures 0
+row 40 faces 35823 arcs 32740279 failures 0
+row 50 faces 44700 arcs 40836804 failures 0
+row 60 faces 53403 arcs 49438361 failures 0
+row 70 faces 62152 arcs 57233569 failures 0
+row 75 faces 66762 arcs 62099573 failures 0
+Checking bridge rows 1 through 4
+row 1 faces 972 arcs 960271 failures 0
+row 4 faces 3798 arcs 3780731 failures 0
+Checking bank rows 1 through 3109
+row 1 faces 24 arcs 1920 failures 0
+row 250 faces 7008 arcs 768560 failures 0
+row 500 faces 15072 arcs 2685448 failures 0
+row 750 faces 23545 arcs 5993948 failures 0
+row 1000 faces 32669 arcs 10204966 failures 0
+row 1250 faces 41553 arcs 12963778 failures 0
+row 1500 faces 49980 arcs 16616715 failures 0
+row 1750 faces 58507 arcs 21400363 failures 0
+row 2000 faces 68343 arcs 26272349 failures 0
+row 2250 faces 77450 arcs 32439956 failures 0
+row 2500 faces 88420 arcs 38973703 failures 0
+row 2750 faces 98831 arcs 43663559 failures 0
+row 3000 faces 109091 arcs 49966224 failures 0
+row 3109 faces 113277 arcs 53094065 failures 0
+Checking small rows 1 through 1508
+row 1 faces 25 arcs 400 failures 0
+row 250 faces 6449 arcs 199520 failures 0
+row 500 faces 12767 arcs 429144 failures 0
+row 750 faces 19364 arcs 973928 failures 0
+row 1000 faces 26430 arcs 1650216 failures 0
+row 1250 faces 33471 arcs 2248760 failures 0
+row 1500 faces 40828 arcs 3008696 failures 0
+row 1508 faces 41070 arcs 3039672 failures 0
+Checking tail rows 76 through 150
+row 76 faces 960 arcs 1065754 failures 0
+row 80 faces 4949 arcs 5189883 failures 0
+row 90 faces 13996 arcs 13282983 failures 0
+row 100 faces 23390 arcs 22931787 failures 0
+row 110 faces 32211 arcs 31433686 failures 0
+row 120 faces 41396 arcs 39925366 failures 0
+row 130 faces 50836 arcs 49436955 failures 0
+row 140 faces 60477 arcs 58893136 failures 0
+row 150 faces 70061 arcs 68018410 failures 0
+Checking bridge rows 5 through 8
+row 5 faces 897 arcs 820054 failures 0
+row 8 faces 3732 arcs 3557180 failures 0
+Checking bank rows 3110 through 6218
+row 3110 faces 25 arcs 18575 failures 0
+row 3250 faces 5348 arcs 3419529 failures 0
+row 3500 faces 14400 arcs 6178009 failures 0
+row 3750 faces 25086 arcs 13941327 failures 0
+row 4000 faces 35035 arcs 21084720 failures 0
+row 4250 faces 45571 arcs 27867338 failures 0
+row 4500 faces 55430 arcs 34756350 failures 0
+row 4750 faces 65560 arcs 40922918 failures 0
+row 5000 faces 75064 arcs 47211031 failures 0
+row 5250 faces 82720 arcs 49185383 failures 0
+row 5500 faces 90749 arcs 51994326 failures 0
+row 5750 faces 98350 arcs 53662262 failures 0
+row 6000 faces 106365 arcs 55407894 failures 0
+row 6218 faces 113422 arcs 58817177 failures 0
+Checking small rows 1509 through 3017
+row 1509 faces 51 arcs 6528 failures 0
+row 1750 faces 7623 arcs 898192 failures 0
+row 2000 faces 15464 arcs 1931568 failures 0
+row 2250 faces 24184 arcs 2990064 failures 0
+row 2500 faces 32921 arcs 3826992 failures 0
+row 2750 faces 42496 arcs 5048272 failures 0
+row 3000 faces 54779 arcs 6712720 failures 0
+row 3017 faces 55374 arcs 6782960 failures 0
+Checking tail rows 151 through 222
+row 151 faces 975 arcs 1002665 failures 0
+row 160 faces 9551 arcs 9033963 failures 0
+row 170 faces 19510 arcs 19497342 failures 0
+row 180 faces 28888 arcs 28808561 failures 0
+row 190 faces 38357 arcs 37586444 failures 0
+row 200 faces 48549 arcs 48310747 failures 0
+row 210 faces 58441 arcs 57775730 failures 0
+row 220 faces 68423 arcs 67132890 failures 0
+row 222 faces 70502 arcs 69303473 failures 0
+Checking bridge rows 9 through 12
+row 9 faces 971 arcs 942360 failures 0
+row 10 faces 1881 arcs 1705416 failures 0
+row 12 faces 3853 arcs 3673054 failures 0
+Checking bank rows 6219 through 9327
+row 6219 faces 41 arcs 30012 failures 0
+row 6250 faces 1103 arcs 552840 failures 0
+row 6500 faces 9332 arcs 3701078 failures 0
+row 6750 faces 18523 arcs 6399542 failures 0
+row 7000 faces 29700 arcs 10076022 failures 0
+row 7250 faces 38455 arcs 13368742 failures 0
+row 7500 faces 49206 arcs 16872806 failures 0
+row 7750 faces 59054 arcs 19897798 failures 0
+row 8000 faces 69952 arcs 23639302 failures 0
+row 8250 faces 78345 arcs 26276886 failures 0
+row 8500 faces 88133 arcs 33107415 failures 0
+row 8750 faces 98318 arcs 39649891 failures 0
+row 9000 faces 108198 arcs 45515023 failures 0
+row 9250 faces 117188 arcs 49875083 failures 0
+row 9327 faces 119655 arcs 50376235 failures 0
+Checking small rows 3018 through 4525
+row 3018 faces 27 arcs 2592 failures 0
+row 3250 faces 7485 arcs 1165120 failures 0
+row 3500 faces 15506 arcs 2367344 failures 0
+row 3750 faces 22279 arcs 2995616 failures 0
+row 4000 faces 29503 arcs 3809392 failures 0
+row 4250 faces 37319 arcs 4800528 failures 0
+row 4500 faces 45505 arcs 6593536 failures 0
+row 4525 faces 46299 arcs 6772160 failures 0
+Checking tail rows 223 through 269
+row 223 faces 1029 arcs 1081242 failures 0
+row 230 faces 8141 arcs 7584520 failures 0
+row 240 faces 18838 arcs 17858441 failures 0
+row 250 faces 30020 arcs 28068057 failures 0
+row 260 faces 42473 arcs 38861171 failures 0
+row 269 faces 55876 arcs 49009627 failures 0
+Checking bridge rows 13 through 15
+row 13 faces 875 arcs 788936 failures 0
+row 15 faces 2945 arcs 2767069 failures 0
+Checking bank rows 9328 through 12437
+row 9328 faces 21 arcs 2352 failures 0
+row 9500 faces 4781 arcs 1298708 failures 0
+row 9750 faces 12404 arcs 3165990 failures 0
+row 10000 faces 20894 arcs 7702516 failures 0
+row 10250 faces 29918 arcs 11371846 failures 0
+row 10500 faces 39306 arcs 13793028 failures 0
+row 10750 faces 47491 arcs 15822948 failures 0
+row 11000 faces 56928 arcs 21303540 failures 0
+row 11250 faces 67637 arcs 28709252 failures 0
+row 11500 faces 77377 arcs 32990174 failures 0
+row 11750 faces 86605 arcs 37880115 failures 0
+row 12000 faces 95101 arcs 42360233 failures 0
+row 12250 faces 103798 arcs 46908547 failures 0
+row 12437 faces 110933 arcs 51689029 failures 0
+Checking small rows 4526 through 6034
+row 4526 faces 32 arcs 6144 failures 0
+row 4750 faces 7433 arcs 1321472 failures 0
+row 5000 faces 16053 arcs 2841552 failures 0
+row 5250 faces 24710 arcs 4832432 failures 0
+row 5500 faces 33625 arcs 6999568 failures 0
+row 5750 faces 42279 arcs 8847072 failures 0
+row 6000 faces 50540 arcs 10501712 failures 0
+row 6034 faces 51633 arcs 10674480 failures 0
+PASS 0.60001

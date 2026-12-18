@@ -1,0 +1,67 @@
+\section{An expected polynomial-time implementation}\label{app:implementation}
+
+This appendix is not needed for \cref{thm:main}. Throughout it, $\gamma=\gval$, the value for which the verifier certifies all tests. We show that for every fixed rational $\epsilon>0$ there is an algorithm with $\E[\ALG]\ge(\gamma-\epsilon)\OPT$ on rational inputs whose expected bit complexity is polynomial in the input size and $1/\epsilon$. The constants are very large.
+
+\paragraph{A single trajectory.} Sample the keys and classes, and for each vertex store its current value together with the conditional atom probabilities of its value given its current record. On a realized atom whose quantile interval is $[a,b]$, use the entry probability
+\[
+                  \frac{Z(b)-Z(a)}{y(b-a)} ,
+\]
+which integrates the tie-breaking draw exactly. Once the winner is known, apply the realized branch of~\eqref{eq:branches} on each level interval (splitting at new offers as needed); differences of successive tail probabilities recover the new list of conditional atoms. Update the statistics~\eqref{eq:age} on the same intervals. This keeps all information needed to evaluate~\eqref{eq:C} along a simulated trajectory. The selection layer runs this simulation on the real trajectory. The planner never looks at the real trajectory: it only runs the same simulation on independent \emph{replays} of the past action list, as described next, so the independence between planner and selection layer used in \cref{sec:reduction} is preserved.
+
+\paragraph{Reducing the row game to the simplex.} Let $c_i(w)$ and $c^\xi_i(w)$ be the integrands of $\Phi_i$ and $\Phi_i^\xi$ in~\eqref{eq:C}, and define
+\begin{align*}
+ D_i^\xi&=\int_0^\infty\max\{c_i(w),c_i^\xi(w)\}\,dw,\\
+ Q(\xi,p)&=G^\xi+\sum_i\big(\Phi_i-D_i^\xi\big)+\sum_ip_i\big(D_i^\xi-\gamma w_i\big),
+\end{align*}
+including the dummy with all quantities zero. This is the minimum of~\eqref{eq:game} when $s_i$ may vary in $[0,1-p_i]$ independently at each level: choose $s_i=0$ where the old integrand is larger and $s_i=1-p_i$ where the new one is larger. Hence $P(\xi,p,s)\ge Q(\xi,p)$ for all feasible $s$. Moreover, for every $p\in\Delta$ the action of \cref{app:fixedpoint} satisfies $Q(\xi,p)\ge0$, because it passes both endpoint tests at every level.
+
+\paragraph{Estimating the gradient.} At arrival $j$, let $V$ be the largest weight offered so far; if $V=0$ take the all-dummy action. Otherwise fix a trial action $\xi$ and let $g_i=(D_i^\xi-\gamma w_i)/V$, the gradient of $Q(\xi,p)/V$ in $p$. We have $|g_i|\le1$ by the bounds on the table, and $g_0=0$ at the dummy. Split $[0,V]$ at all past and present offers and sample one interval with probability proportional to its length, and a uniform level $w$ in its interior, where the integrands are constant. Then
+\[
+ Y_i=\max\{c_i(w),c_i^\xi(w)\}-\gamma w_i/V,\qquad \E_w[Y_i]=g_i .
+\]
+Let $Y_i^{[r]}$ be obtained by replacing every expectation in $Y_i$ by its empirical mean over $r$ independent replays of the actual past action list followed by $\xi$, taking the maxima \emph{after} forming the means; the same replays are used for all vertices, rivals and both times. Each random cost entry lies in $[0,1]$ and the baseline terms are deterministic. At most $2(n+1)$ expectations occur per vertex, so conditional on the level, Hoeffding's inequality~\cite{Hoe63} and a union bound give, for every $u\ge0$,
+\[
+ \Pr\big(|Y_i^{[r]}-Y_i|>u\big)\le\min\big(1,4(n+1)e^{-2ru^2}\big),\qquad
+ \E\big[(Y_i^{[r]}-Y_i)^2\big]\le H/r,
+\]
+with $H=1+\lceil\log_2(4(n+1))\rceil$; the second bound follows by integrating the first in $u^2$.
+
+For an integer $B\ge1$ set $L=\lceil\log_2(HB^2)\rceil$ and draw $K\in\{0,\dots,L\}$ independently with $\Pr(K=k)=q_k=2^{-k-1}$ for $k<L$ and $q_L=2^{-L}$. Run $2^K$ replays; for $K>0$ reuse the first half of them, at the same level, for the smaller sample below. Set
+\[
+ \widehat g=\begin{cases}
+    Y^{[1]}/q_0 & K=0,\\
+    \big(Y^{[2^K]}-Y^{[2^{K-1}]}\big)/q_K & K>0.
+ \end{cases}
+\]
+At a fixed level the conditional expectation telescopes to $\E[Y^{[2^L]}]$. The second moment of the difference at level $k>0$ is at most $6H2^{-k}$ in each coordinate, and $|Y_i^{[1]}|\le2$. Consequently
+\begin{equation}\label{eq:estimate}
+ \big|\E[\widehat g_i]-g_i\big|\le1/B,\qquad
+ \E[\widehat g_i^{\,2}]\le 8+12HL\le C:=16H(L+1),
+\end{equation}
+conditionally on all earlier trials and the current action. The expected number of replays per trial is $1+L/2$.
+
+\paragraph{Choosing the action.} For the target accuracy $\epsilon$ use
+\[
+ B=\Big\lceil 12\, j\,(1+\lfloor\log_2 j\rfloor)^2/\epsilon\Big\rceil,
+ \qquad \eta_{\rm mw}=1/(CB),\qquad T=HCB^2 .
+\]
+Start with all $n+1$ weights $a_i=1$. For $h=1,\dots,T$:
+\begin{enumerate}[itemsep=1pt]
+\item normalize the weights to a probability vector $p_h$; round each real coordinate down to a multiple of $1/(nB)$, giving the remaining mass to the dummy, to obtain $y_h$; compute the action $\xi_h$ of \cref{app:fixedpoint} for $y_h$;
+\item draw a fresh estimate $\widehat g_h$ for $\xi_h$ and update $a_i\gets a_i\big(1-\eta_{\rm mw}\widehat g_{hi}+\eta_{\rm mw}^2\widehat g_{hi}^2\big)$.
+\end{enumerate}
+Finally draw a uniform index $I\in\{1,\dots,T\}$, append $\xi_I$ to the action list, and run the selection layer with it.
+
+\begin{proof}[Proof of the running time and ratio]
+All weight factors are positive. For every real $u$, $\log(1-u+u^2)\ge-u-u^2$ (the derivative of the difference is $u(3-u+2u^2)/(1-u+u^2)$, so the minimum is at zero). Applying this to each weight and $\log(1+u)\le u$ to the change of their sum, comparing the final sum with each final weight, and averaging against any fixed $p\in\Delta$ gives the multiplicative-weights regret bound~\cite{AHK12}
+\[
+ \sum_{h=1}^T\widehat g_h\cdot(p_h-p)\ \le\ \frac{\log(n+1)}{\eta_{\rm mw}}+\eta_{\rm mw}\sum_{h,i}(p_{hi}+p_i)\,\widehat g_{hi}^{\,2} .
+\]
+Condition on the past action list. By~\eqref{eq:estimate}, the expected right side divided by $T$ is at most $H/(\eta_{\rm mw}T)+2\eta_{\rm mw}C=3/B$. The conditional bias costs at most $2/B$ since $\|p_h-p\|_1\le2$, and replacing $p_h$ by $y_h$ in the exact gradient pairing costs at most $1/B$, since the real coordinates lose total mass at most $1/B$ and the dummy gradient is zero. As $Q(\xi_h,y_h)\ge0$, we obtain
+\[
+               \E[P(\xi_I,p,s)]\ \ge\ \E[Q(\xi_I,p)]\ \ge\ -6V/B .
+\]
+Now use the fixed comparison matching and telescope as in \cref{sec:reduction}. For $2^k\le j<2^{k+1}$ the sum of $1/j$ is at most one; since $V\le\OPT$ and $\sum_{k\ge0}(k+1)^{-2}\le2$, the total loss is at most $\epsilon\,\OPT$.
+
+The rounded benchmark vectors give actions of polynomial bit length, independently of previous trials. There are at most $j+1$ atoms per vertex. For each arrival along a replay, the mesh controls are affine on their pieces with rational coefficients; a common denominator of all these coefficients and of the affine branch updates at that arrival has polynomial bit length, and multiplying the existing common denominator of the posterior tails by it suffices for the new tails. Hence bit lengths grow at most additively by a polynomial per arrival, and the same argument covers $q$, $X$ and the cost calculations. The maximum sample size $2^L\le2HB^2$ is polynomial, the estimator and each weight factor have polynomial bit length, and the bit lengths of the accumulated products are at most the sums of the factor bit lengths. All rational draws use fair coins and rejection sampling of uniform integers, with fewer than two trials in expectation. The expected number of replays at arrival $j$ is $O(B^2H^2(L+1)^2)$, so the expected bit complexity is polynomial in the input size and $1/\epsilon$.
+\end{proof}
