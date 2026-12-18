@@ -1,3 +1,0 @@
-# Required only for the full interval tournament verifier; the score has a
-# standard-library exact-rational fallback.
-python-flint==0.9.0

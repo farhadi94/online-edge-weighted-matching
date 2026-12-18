@@ -1,0 +1,114 @@
+\section{The potential}\label{sec:potential}
+
+Throughout this section we fix the planner's actions on all arrivals so far. All probabilities and expectations are over the selection layer (keys, quantile tie-breaking and entry coins). We fix a vertex $i$ and a level $w>0$, and we call an arrival \emph{relevant} if $w\le w_i$ for this arrival.
+
+\subsection{Two exposure statistics}
+
+Let $t_1,t_2,\dots$ be the positive selection probabilities $d_i$ that $i$ received on past relevant arrivals. Define
+\begin{equation}\label{eq:stats}
+  q=\min\Big\{Q,\ \sum_k t_k\Big\},\qquad X=1-\prod_k(1-t_k),\qquad Q=3.5 .
+\end{equation}
+Both are zero initially and depend only on the input and the planner's actions, not on the selection layer. We call $q$ the \emph{exposure} of $i$ at level $w$; $X$ is the coverage probability that independent selection would have achieved. On an arrival with $d_i=t$ and relevance bit $\sigma$,
+\begin{equation}\label{eq:age}
+   q'=\min(Q,\,q+\sigma t),\qquad X'=X+\sigma t(1-X).
+\end{equation}
+
+\begin{lemma}[Mean bounds]\label{lem:mean}
+Let $m_\pi=\E[v\mid\pi]$ be the expected conditional coverage for a fixed order and key classes. Then
+\begin{equation}\label{eq:mean}
+ \ell(q):=1-e^{-q}\ \le\ X\ \le\ m_\pi\ \le\ u(q):=\min(1,q).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The first inequality follows from $1-t\le e^{-t}$. The others hold initially and are preserved: on an irrelevant arrival nothing changes, since $v$ is a conditional probability and its mean is preserved. On a relevant arrival, \cref{lem:posterior}(i) and $tr\le Z(r)\le t$ show that $m_\pi$ increases by an amount between $t(1-m_\pi)$ and $t$. Since $z\mapsto z+t(1-z)$ is nondecreasing, $X'\le m'_\pi$, and clearly $m'_\pi\le\min(1,m_\pi+t)\le u(q')$.
+\end{proof}
+
+The statistic $X$ is finer than $q$: two selection probabilities of $\frac14$ and one of $\frac12$ have the same sum, but $X=\frac7{16}$ and $X=\frac12$ respectively. Crucially, the same $X$ bounds $m_\pi$ for \emph{every} order $\pi$, even though $m_\pi$ itself varies with $\pi$.
+
+\subsection{Rivals and the cost table}
+
+For another vertex $B\ne i$, let $I_B=\ind[B\prec i]$. The rival $B$ may be any other offline vertex, the dummy, or one additional \emph{phantom} vertex that has an independent uniform key but never competes; we extend $\pi$ by the phantom's position and class. The phantom guarantees that a rival whose position is independent of everything else is always available.
+
+\begin{definition}[Cost table]\label{def:table}
+The \emph{exposure knots} are
+\[
+ 0,\ 0.086,\ 0.18,\ 0.30,\ 0.43,\ 0.59,\ 0.785,\ 1,\ 1.32,\ 1.8,\ 2.48,\ 3.5 .
+\]
+For each key class $\tau\in\{1,2,3,4\}$, rival bit $e\in\{0,1\}$, exposure knot $q$ and mesh point $v_k=k/20$, the table gives a value $F_{\tau,e,q}(v_k)$, and for each phase knot a \emph{baseline} $a_q$. Values at other $(q,v)$ are obtained by linear interpolation, first in $v$ and then in $q$. The table satisfies $F_{\tau,e,0}(0)=0$, $0\le a_q\le 1$, and
+\[
+  1\ \ge\ F_{\tau,e,q}(v)\ \ge\ a_q v\ \ge 0,
+\]
+and each function $v\mapsto F_{\tau,e,q}(v)$ is convex with slopes in $[0,1]$.
+\end{definition}
+
+The table consists of $2016$ rational numbers with denominator $10^9$ (see \cref{app:integer}).
+
+
+\begin{definition}[Potential]\label{def:potential}
+For vertex $i$ at level $w$, with exposure statistics $q,X$ and conditional coverage $v$, write $F_B=F_{\tau(i),I_B,q}$. The potential of $i$ is
+\begin{equation}\label{eq:C}
+ \Phi_i=\int_0^\infty\Phi_i(w)\,dw,\qquad
+ \Phi_i(w)=\max_{B\ne i}\ \E\big[F_B(v)\big]-a_qX .
+\end{equation}
+\end{definition}
+
+The expectation is over the selection layer for the fixed past actions; hence the maximizing rival is a deterministic choice that may depend on the level $w$, but not on the realized randomness. By \cref{lem:mean}, $\E[F_B(v)]\ge a_q\E[v]\ge a_qX$, so $\Phi_i(w)\ge0$. The integrand is constant between consecutive weights that were offered to $i$ and vanishes above the largest one (there $q=X=0$ and $v=0$). Initially all potentials are zero.
+
+\subsection{The local score}
+
+Consider an arrival, the planner's action on it, and a vertex $i$ with $d_i=t>0$. Let $b\in[0,1]$ be a \emph{benchmark probability} (the probability that the comparison matching uses $i$ for this arrival) and $s\in[0,1-b]$ a \emph{future coefficient} (the probability that it uses $i$ later). Let $q',X'$ be the updated statistics, $a=a_q$, $a'=a_{q'}$, and for a rival $B$ let $G_B=F_{\tau(i),I_B,q'}$ be the table row after the update (the bit $I_B$ does not change, since the order is permanent). Write
+\[
+  \PP_\sigma G_B(v)=x\,G_B(v_1)+(1-x)\,G_B(v_0)
+\]
+for the expected new value, with $v_0,v_1$ from \eqref{eq:branches}.
+
+\begin{definition}[Local score and tests]\label{def:score}
+With $\gamma=0.6$, the \emph{local score} for a \emph{new rival} $B$ and an \emph{old rival} $A$ is
+\begin{equation}\label{eq:score}
+ S_\sigma=\sigma\big(Z(1-v)-\gamma b\big)
+  +(b+s)\big(F_A(v)-aX\big)
+  -s\big(\PP_\sigma G_B(v)-a'X'\big).
+\end{equation}
+For a new rival $B$, the \emph{test value} is the score in which the old term is replaced by the old potential at this level:
+\[
+ T_B(b,s)=\sigma\big(\E[Z(1-v)]-\gamma b\big)+(b+s)\Big(\max_{A}\E[F_A(v)]-aX\Big)-s\Big(\E[\PP_\sigma G_B(v)]-a'X'\Big).
+\]
+We say that the \emph{test} $(b,s,\sigma)$ \emph{passes} if $T_B(b,s)\ge0$ for every new rival $B$. The test with $s=0$ is the \emph{terminal} test and the test with $s=1-b$ is the \emph{continuation} test; it is \emph{marked} if $\sigma=1$ (the arrival is relevant at this level) and \emph{unmarked} if $\sigma=0$.
+\end{definition}
+
+Since $\max_A\E[F_A(v)]\ge\E_A\big[\E[F_A(v)]\big]$ for every distribution of $A$ that does not depend on the realized order and records, a test passes as soon as, for every $B$, some such distribution of old rivals gives $\E[S_\sigma]\ge0$. This is how tests are certified in practice. The formulation with the maximum has one important advantage:
+
+The constant $\gamma$ enters the score only through the term $-\sigma\gamma b\le0$, so a test that passes for some $\gamma$ also passes for every smaller one. (The verifier checks all tests with the slightly larger value $\gval$, which therefore covers $\gamma=0.6$.)
+
+\begin{remark}[Convexity in the benchmark]\label{rem:convex}
+For a fixed control and fixed old laws, $T_B(b,s)$ is affine in $(b,s)$. Hence the set of pairs $(b,s)$ at which a test passes (for all laws allowed in \cref{def:meshtest} below) is convex. In particular, a test that passes at two pairs $(b_0,s_0)$ and $(b_1,s_1)$ passes on the segment between them, and it suffices to check $s\in\{0,1-b\}$ for each $b$. We use this repeatedly in \cref{sec:intervals,sec:concentration}.
+\end{remark}
+
+\begin{lemma}[Local scores suffice]\label{lem:score}
+Suppose that at every level $w$, the tests $(b,s,\sigma)$ pass for $b=p_i$, $s=s_i$ and the actual relevance bit $\sigma$. Let $\mathrm{gain}_i$ be the expected increase of $R_i$, and let $\Phi_i,\Phi_i^{\rm new}$ be the potentials before and after the arrival. Then
+\[
+  \mathrm{gain}_i+p_i\big(\Phi_i-\gamma w_i\big)+s_i\big(\Phi_i-\Phi_i^{\rm new}\big)\ \ge\ 0 .
+\]
+The same holds trivially for a vertex with $d_i=0$ and $p_i=0$.
+\end{lemma}
+
+\begin{proof}
+Fix a level $w$ and let $B$ be a maximizer in the definition of the new potential $\Phi_i^{\rm new}(w)$. By \cref{lem:posterior}, the new conditional coverage is $v_1$ or $v_0$ with the stated probabilities, so $\E[G_B(v')]=\E[\PP_\sigma G_B(v)]$ and $\Phi^{\rm new}_i(w)=\E[\PP_\sigma G_B(v)]-a'X'$. The old potential is $\Phi_i(w)=\max_A\E[F_A(v)]-aX$. Hence
+\[
+  \sigma\big(\E[Z(1-v)]-\gamma b\big)+(b+s)\Phi_i(w)-s\,\Phi^{\rm new}_i(w)\ =\ T_B(b,s)\ \ge\ 0 .
+\]
+Integrating over $w$: by \cref{lem:posterior}(i) and \eqref{eq:levels}, $\int\sigma\,\E[Z(1-v)]\,dw=\mathrm{gain}_i$, and $\int\sigma\gamma b\,dw=\gamma p_iw_i$. For $d_i=0$, \cref{lem:posterior} shows that $v$, $q$ and $X$ do not change, so $\Phi_i^{\rm new}=\Phi_i$.
+\end{proof}
+
+\paragraph{Automatic tests.} By \cref{rem:convex} it suffices to check $s=0$ and $s=1-b$, and some of these tests are automatic. The unmarked terminal test reads $b(\max_A\E[F_A(v)]-aX)\ge0$, which holds by \cref{lem:mean}. In the unmarked continuation test, the derivative of $T_B(b,1-b)$ in $b$ is $\E[\PP_0G_B(v)]-a'X'$, which is nonnegative because $G_B(v)\ge a'v$, $\PP_0$ preserves the mean of $v$ at unmarked levels, $\E[v\mid\pi]\ge X$ and $X'=X$. So the unmarked continuation test, once it holds at some $b$, holds at every larger $b$. At unmarked levels we always certify with the old rival $A=B$.
+
+\subsection{Reducing to laws on the mesh}\label{sec:mesh}
+
+Between consecutive mesh points $v_k$, the old table rows, the gain $Z(1-v)$ and the branch values $v_0,v_1$ are affine in $v$, while $v\mapsto\PP_\sigma G_B(v)$ is convex. Hence the score is concave in $v$ on each mesh interval, and replacing $v$ by the mean-preserving lottery on the two neighboring mesh points can only decrease $\E[S_\sigma]$, while it preserves every old expected cost $\E[F_A(v)]$. We therefore require the tests in the following robust form.
+
+\begin{definition}[Mesh test]\label{def:meshtest}
+A test $(b,s,\sigma)$ for vertex $i$ with control $Z$ passes \emph{on the mesh} if it passes for every exposure $q\in[0,Q]$, every $X\in[\ell(q),u(q)]$, and every family, indexed by $\pi$, of laws of $v$ supported on $\{v_0,\dots,v_N\}$ whose means lie in $[X,u(q)]$.
+\end{definition}
+
+By \cref{lem:mean} and the concavity argument above, a mesh test implies the actual test at every level. When certifying a mesh test through distributions of old rivals, these distributions may depend on $(q,X)$, on the new rival and on the action, but not on the realized order or records; the certificate in fact uses distributions that do not depend on the laws of $v$ either. The control, on the other hand, must be common to all levels, since the selection layer uses one control per vertex.

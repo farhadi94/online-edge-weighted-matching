@@ -1,0 +1,215 @@
+\section{Upper offers for every profile}\label{sec:concentration}
+
+In this section all selection probabilities are at most $M=0.66$, and we construct upper offers satisfying~\eqref{eq:remaining} and~\eqref{eq:sumone}. The dummy is treated as an ordinary vertex. For a threshold $c\ge0$ let
+\[
+  A_c=\sum_{j}\pos{d_j-c}
+\]
+be the total \emph{excess} of the profile above $c$; it is continuous, convex and nonincreasing in $c$, with $A_0=1$.
+
+\subsection{Price curves}
+
+All our upper offers have the form $B_i=B(d_i)$ for a \emph{price curve} $B$ shared by all vertices of a region of profiles. The curves are built from the following observation: if $A_c\ge l$, then
+\[
+   \sum_j\Big(\pos{d_j-c}-l\,d_j\Big)=A_c-l\ \ge\ 0 .
+\]
+Hence for nonnegative coefficients $\alpha_k$ and thresholds $c_k$ with $A_{c_k}\ge l_k$, the curve
+\[
+  B(t)=\max\Big\{\delta t,\ t+\sum_k\alpha_k\big[\pos{t-c_k}-l_kt\big]\Big\}
+\]
+satisfies $\sum_jB(d_j)\ge\sum_jd_j=1$. Such a curve moves benchmark budget from vertices with small selection probability to vertices with large selection probability. This is the right direction: a vertex with a large share of the arrival can correlate strongly, so it can afford a benchmark probability well above its share. What must be verified is the marked continuation test~\eqref{eq:remaining} at $b=B(t)$.
+
+\subsection{Fixed thresholds for dispersed profiles}
+
+A \emph{fixed box} is given by numbers $h\le H_-\le H$, $l,m,U,V$ and $\alpha,\beta\ge0$. Its region is the set of profiles with
+\begin{equation}\label{eq:fixedbox}
+       l\le A_h\le U,\qquad A_H\le V,\qquad\text{and } A_{H_-}\ge m\ \text{ if }\beta>0 ,
+\end{equation}
+and its price curve is
+\begin{equation}\label{eq:upper}
+ B(t)=\max\big\{\delta t,\ t+\alpha[\pos{t-h}-lt]+\beta[\pos{t-H_-}-mt]\big\}.
+\end{equation}
+By the observation above, $\sum_jB(d_j)\ge1$ on the region. The ratio $B(t)/t$ is nondecreasing, and the verifier checks $B(t)\le t/M$ up to $\min(M,h+U,H+V)$, an upper bound on every selection probability in the region.
+
+\paragraph{A worst-case rival list.} For the vertex under test, the largest $k$ rivals have total at most
+\begin{equation}\label{eq:prefix}
+ D_k(t)=\min\big\{1-t,\ kh+U-\pos{t-h},\ kH+V-\pos{t-H}\big\},\qquad k\ge1 ,
+\end{equation}
+since each rival contributes at most the threshold plus its own excess, and the excess remaining after removing the tested vertex is at most $U-\pos{t-h}$ (respectively $V-\pos{t-H}$). Setting $D_0=0$, the sequence $(D_k)$ is nondecreasing and concave in $k$ (a minimum of affine functions that is nonnegative at $k=0$), so its increments form a decreasing list of total $1-t$ that majorizes the actual rival list. By \cref{lem:maj}(a) it suffices to verify the marked continuation test on this list at price $B(t)$ (or higher); \cref{app:marked} describes this verification. Only the upper bounds in~\eqref{eq:fixedbox} are used for the test; the lower bounds are used for $\sum_jB(d_j)\ge1$.
+
+\paragraph{Very dispersed profiles: $A_{0.09}\le0.145$.} The file \ttt{tail.txt} contains $269$ boxes with $V=m=0.145$. If $A_{0.015}\ge V$, continuity gives $r\in[0.015,0.09]$ with $A_r=V$. Choose one of $20$ ranges $[H_-,H]$ covering $[0.015,0.09]$ with $r\in[H_-,H]$. Then $A_H\le V\le A_{H_-}$, and
+\[
+       V+H_--h\ \le\ A_h\ \le\ 1-\frac hH(1-V).
+\]
+The lower bound holds because some selection probability exceeds $H_-$. The upper bound follows from $\min(d_j,h)\ge(h/H)\min(d_j,H)$, which gives $1-A_h\ge(h/H)(1-A_H)$. If $A_{0.015}\le V$, we use boxes with $H_-=H=0.015$ and $\beta=0$, and the lower bound on $A_h$ is replaced by zero. The verifier checks that the $20$ ranges cover $[0.015,0.09]$ and that, within each range, the intervals $[l,U]$ of its boxes cover the possible range of $A_h$.
+
+\paragraph{Transition: $A_{0.09}\ge0.145$ and $\Psi(0.09)\le0.28$,} where $\Psi(H)=A_H+0.23A_{0.23H}$. The file \ttt{bridge.txt} contains $15$ boxes with $H_-=H=0.09$ and $h\le e_0=0.0207$. Since some selection probability exceeds $H$, we have $A_{e_0}\ge A_H+H-e_0$, and hence
+\[
+ 0.145\le A_H\le\frac{0.28-0.23(H-e_0)}{1.23}.
+\]
+For $A_H\in[m,V]$ this gives
+\[
+      m+H-h\ \le\ A_h\ \le\ 1-\frac h{e_0}\Big(1-\frac{0.28-m}{0.23}\Big),
+\]
+and the verifier checks both interval covers as before.
+
+\subsection{Moving thresholds for concentrated profiles}\label{sec:moving}
+
+It remains to handle profiles with $\Psi(0.09)\ge0.28$. Here the thresholds adapt to the profile. Fix a triple $(g,\nu,\bar w)$ with $\bar w>\nu$ and define $H>0$ by
+\begin{equation}\label{eq:root}
+  A_H+\nu A_{gH}=\bar w .
+\end{equation}
+The left side is continuous, and strictly decreasing wherever $A_H>0$, which holds at any root; so the root is unique and continuous in $d$. Set (see \cref{fig:layers})
+\begin{equation}\label{eq:layers}
+ h=gH,\quad U=A_h,\quad V=A_H=\bar w-\nu U,\qquad
+ n_0=\frac{1-U}{gH},\qquad n_1=\frac{U-V}{(1-g)H}.
+\end{equation}
+The \emph{counts} $n_0,n_1$ measure how many slots of width $h$ (bottom layer) and $H-h$ (middle layer) the profile fills: a selection probability $t$ contributes
+\[
+ \Delta_0(t)=\min(1,t/h),\qquad \Delta_1(t)=\min\big(1,\pos{t-h}/(H-h)\big)
+\]
+to $n_0$ and $n_1$, respectively. Thus $n_0\ge\lceil n_1\rceil$ and $n_1\ge1$ (some probability exceeds $H$ because $A_H=\bar w-\nu U>0$). Also $n_0\ge2$, since the mass outside the largest probability is at least $1-M=0.34>gH$. Solving~\eqref{eq:layers} gives
+\begin{equation}\label{eq:project}
+ H=\frac{1+\nu-\bar w}{(1+\nu)g\,n_0+(1-g)\,n_1},
+ \qquad U=1-gHn_0 .
+\end{equation}
+We use two triples:
+\begin{center}
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+Family&$g$&$\nu$&$\bar w$&count regions&range needed\\
+\midrule
+\ttt{bank}&$0.23$&$0.23$&$0.28$&$231$&$H\ge0.09,\ n_0\ge6$\\
+\ttt{small}&$0.30$&$0$&$0.13$&$79$&$H\ge0.09,\ n_0\le6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+To see that these ranges suffice, use the thresholds of \ttt{bank} first. Since $\Psi$ is nonincreasing and $\Psi(H)=0.28\le\Psi(0.09)$, we get $H\ge0.09$. If $n_0\le6$, then by~\eqref{eq:project} and $n_1\le n_0$,
+\[
+ H\ge\frac{0.95}{1.0529\,n_0}\ge0.15,\qquad V=0.05+0.0529\,n_0H .
+\]
+Since some probability exceeds $H$,
+\[
+ A_{23H/30}\ \ge\ V+\frac7{30}H\ \ge\ 0.05+\frac{0.95}{1.0529}\Big(0.0529+\frac7{180}\Big)\ >\ 0.13 .
+\]
+So the root of \ttt{small} satisfies $H_{\rm small}>23H/30\ge0.115>0.09$. Its lower threshold $0.3H_{\rm small}$ exceeds the lower threshold $0.23H$ of \ttt{bank}, and $n_0=\sum_j\min(1,d_j/h)$ is nonincreasing in $h$, so its count $n_0$ is at most six as well. Each family uses its own thresholds and counts.
+
+\paragraph{Prices on a count region.} A count region is a closed rectangle in the $(n_0,n_1)$-plane together with two affine functions $\alpha(z),\beta(z)$ of $z=(H,U)$, nonnegative on the rectangle (it suffices to check the four corners, since by~\eqref{eq:project} clearing the positive denominator makes $\alpha,\beta$ affine in the counts). Put
+\begin{equation}\label{eq:price}
+ \begin{split}
+ L(z)&=(\alpha(z),\beta(z)),\qquad
+ D(t,z)=\big(\pos{t-gH}-tU,\ \pos{t-H}-tV\big),\\
+ B(t)&=\max\{\delta t,\ t+L(z)\cdot D(t,z)\}.
+ \end{split}
+\end{equation}
+Since $\sum_jD(d_j,z)=(A_{gH}-U,\,A_H-V)=0$, we again have $\sum_jB(d_j)\ge1$. It remains to verify the marked continuation test at $b=B(t)$ for every actual profile in the region, which is a continuum. We do this by interpolation in the counts.
+
+\subsection{Interpolating rival lists}\label{sec:count}
+
+\paragraph{A worst-case list.} Fix the selection probability $t>0$ of the vertex under test and set
+\[
+       y_0=n_0-\Delta_0(t),\qquad y_1=n_1-\Delta_1(t),\qquad E_*=V-\pos{t-H},
+\]
+the counts and excess of its rivals. The decreasing list
+\begin{equation}\label{eq:list}
+ r^*_l=\ind[l=1]\,E_*+H\big[g\,\phi_l(y_0)+(1-g)\,\phi_l(y_1)\big],\qquad
+ \phi_l(y)=\min\big(1,\pos{y-l+1}\big),\quad l\ge1,
+\end{equation}
+has total $1-t$ and majorizes the rival list: any $k$ rivals use at most $\min(k,y_j)$ slots of layer $j$ and at most $E_*$ of excess above $H$, which are exactly the prefix sums of~\eqref{eq:list}.
+
+\paragraph{Rounding the counts.} The list $r^*$ depends on the real numbers $y_0,y_1$. A count rectangle has lower left corner $(a,b)$, side $\omega$ in the first coordinate, and side $\omega$ or $0$ in the second, where $1/\omega$ is a power of two and $a,b$ are multiples of $\omega$. Round $y_0$ and $y_1$ to neighboring multiples of $\omega$ using one common uniform random variable $\vartheta$: round $y_j/\omega$ up if $\vartheta$ is below its fractional part. The support of the result is a chain of at most three pairs $k=(k_0,k_1)$ in the coordinatewise order, with probabilities $\rho_k$ that preserve both counts in expectation, and any two pairs differ by at most $\omega$ in each coordinate. Moreover $k_0\ge\lceil k_1\rceil$ (this holds before rounding and the grid contains the integers), rounding preserves the integer upper bound on $y_0$ given by the number of rivals, and $k_0\ge1$ because the rivals have total at least $0.34>gH$.
+
+For each rounded pair $k$ we define a threshold $H_k$, using one of four cases determined by the original position of $t$ (the case is kept for all $k$, even if $t$ changes its position relative to $gH_k$ or $H_k$). With $D_*=1+\nu-\bar w$ and $u_k=(1+\nu)gk_0+(1-g)k_1$:
+\[
+\begin{array}{cll}
+\toprule
+\text{case}&\text{condition}&H_k\\
+\midrule
+0 & 0<t\le gH & (D_*-(1+\nu)t)/u_k\\
+1 & gH<t\le H & (D_*-t)/(u_k+\nu g)\\
+2 & t>H,\ n_1\ge2 & D_* /(u_k+1+\nu g)\\
+3 & t>H,\ n_1<2 & (1-t)/(gk_0+(1-g)k_1)\\
+\bottomrule
+\end{array}
+\]
+In cases $0$ and $1$ some rival exceeds $H$, and in case 2 the rivals fill at least one more middle slot; so $k_1\ge1$ in cases $0$--$2$. In case 3 the tested vertex is the only one above $H$, hence $t=H+V$. On every rectangle that starts below $n_1=2$ we additionally require the second largest selection probability to be at most $H$ (automatic when $n_1<2$), which permits case 3 on the boundary $n_1=2$ as well; rectangles starting at $n_1=2$ use case 2. At $k$ define
+\begin{align*}
+ J_{k0}&=\ind[\text{case}\ge1]\,(t-gH_k),&
+ J_{k1}&=\ind[\text{case}\ge2]\,(t-H_k),\\
+ U_k&=1-gH_k k_0-t+J_{k0},&
+ V_k&=\bar w-\nu U_k,\\
+ z_k&=(H_k,U_k),&
+ D_k&=(J_{k0}-tU_k,\ J_{k1}-tV_k),
+\end{align*}
+and let $r^k$ be the list~\eqref{eq:list} with $k,H_k$ in place of $y,H$ and with leading excess $V_k-J_{k1}$ in cases $0$--$2$ and $0$ in case 3, so that its total is $1-t$. (The entries are kept in this order even if the leading excess is negative; the verifier checks that every entry is nonnegative.) Only the rounded pairs that can actually occur for a given rectangle, case and range of $t$ are used and certified; \cref{app:layers} explains how the verifier enumerates them.
+
+\begin{lemma}[Rounding identity]\label{lem:round}
+With $\lambda_k=\rho_kH/H_k$, all $H_k$ are positive and
+\[
+ \sum_k\lambda_k=1,\qquad
+ \sum_k\lambda_k\,(z_k,D_k,r^k)=\big(z,D(t,z),r^*\big).
+\]
+\end{lemma}
+
+\begin{proof}
+In each case of the table, $1/H_k$ is an affine function of $k$ that equals $1/H$ at $k=(y_0,y_1)$, by~\eqref{eq:project} after removing the tested vertex's own contributions (in case 3, use $t=H+V$). The denominators are positive, and in cases $0$ and $1$ positivity of the numerator follows by substituting $y$ and $H$ into the same identity. Since $\rho$ preserves the counts in expectation, $\sum_k\rho_k/H_k=1/H$, so the weights $\lambda_k$ sum to one, and $\sum_k\lambda_kH_k=H$ and $\sum_k\lambda_kH_kk_j=Hy_j$. Every coordinate of $z_k$ and $D_k$ is an affine function of $(H_k,H_kk_0,H_kk_1)$, which proves the first two identities. In~\eqref{eq:list} each $\phi_l$ is affine between adjacent grid points, since no integer lies strictly between them, so the layer parts of the lists also average correctly; the leading entry is then fixed by the common total $1-t$.
+\end{proof}
+
+\paragraph{Prices and allowances.} For each auxiliary list $r^k$ the certificate gives a price $p_k=p_k(t)\in[0,t/M]$ and an \emph{allowance} $f_k\ge0$. On each certified interval of $t$, the list and the price are affine in $t$. The certificate verifies the marked continuation test on $r^k$ with a surplus: for every new rival,
+\begin{equation}\label{eq:allow}
+       \E[S_1(p_k)]\ \ge\ f_k\,t\,(1-X),
+\end{equation}
+using the same smoothing parameter $\eta$ as the actual profile (old-rival distributions may differ). No terminal or unmarked tests are needed on auxiliary lists. For every pair $i,k$ of possible rounded pairs (including $i=k$) the certificate also checks the \emph{price inequality}
+\begin{equation}\label{eq:polar}
+  2t+L(z_i)\cdot D_k+L(z_k)\cdot D_i\ \le\ p_i+p_k .
+\end{equation}
+Multiplying by $\lambda_i\lambda_k$, summing over ordered pairs, and using \cref{lem:round} and the affinity of $L$ gives
+\begin{equation}\label{eq:slack}
+ t+L(z)\cdot D(t,z)\ \le\ \bar p:=\sum_k\lambda_kp_k\ \le\ t/M .
+\end{equation}
+Finally, writing $d_{ik}=\|r^i-r^k\|_1/12$ (after padding by zeros), the certificate checks for distinct pairs that occur together the \emph{fee inequality}
+\begin{equation}\label{eq:fee}
+ d_{ik}\,\big|p_i/t-p_k/t\big|\ \le\ 3\min(f_i,f_k)\max\big(\tfrac12,\,1-t/M\big).
+\end{equation}
+
+\begin{lemma}[Interpolation]\label{lem:tilt}
+Let $0<t\le M$, let the lists $r^k$ have nonnegative entries and total $1-t$, let the weights $\lambda_k$ satisfy \cref{lem:round}, and let $p_k\le t/M$. Under~\eqref{eq:allow} and~\eqref{eq:fee}, the marked continuation test on $r^*$ passes at some benchmark probability $p^\star\ge\bar p$.
+\end{lemma}
+
+\begin{proof}
+Use the same keys and the same old laws for all lists, and fix the new rival. Assign the $l$-th entry of every list to the same rival vertex, and let $x_k$ be the predecessor mass under list $r^k$. Each $x_k$ has mean $W/2$. Moving a unit of mass from one rival to another changes the predecessor mass only if the tested vertex lies between them, which happens with probability $1/3$; matching the positive and negative parts of $r^i-r^k$, a total mass of $6d_{ik}$ is moved, so
+\begin{equation}\label{eq:diff}
+ \E[|x_i-x_k|]\le2d_{ik},\qquad \E[\pos{x_i-x_k}]\le d_{ik},
+\end{equation}
+where the second bound uses equality of the means.
+
+At a fixed mesh point and order, write $Z(x)$ for the gain and $P(x)$ for the new-potential term $\PP_1G_B(v)$ as functions of the predecessor mass. For a fixed price $p$, $Z(x)-(1-p)P(x)$ is concave in $x$ (\cref{lem:maj}). With $h_0=1-v$, we have for $\tilde x>x$
+\begin{equation}\label{eq:slopes}
+ 0\le Z(\tilde x)-Z(x)\le h_0(\tilde x-x),\qquad |P(\tilde x)-P(x)|\le h_0(\tilde x-x).
+\end{equation}
+The first bound is immediate from~\eqref{eq:smooth}. For the second, write $A_x=Z(x)-th_0=\min\{tv,xh_0,xv/\eta\}$, $u_x=v+A_x/x$ and $z_x=v+th_0/(1-x)$, so that $P(x)=xG_B(u_x)+(1-x)G_B(z_x)$ with $u_{\tilde x}\le u_x$ and $z_{\tilde x}\ge z_x$. Monotonicity of $G_B$ and its slope bound $1$ give
+\begin{align*}
+ P(\tilde x)-P(x)&\le (\tilde x-x)\big[G_B(u_{\tilde x})-G_B(z_x)+z_x-v\big],\\
+ P(x)-P(\tilde x)&\le (\tilde x-x)\big[G_B(z_x)-G_B(u_{\tilde x})+u_{\tilde x}-v\big],
+\end{align*}
+using $(1-\tilde x)(z_{\tilde x}-z_x)=(\tilde x-x)(z_x-v)$ and $x(u_x-u_{\tilde x})\le(\tilde x-x)(u_{\tilde x}-v)$ (the latter since $A_{\tilde x}\ge A_x$). Both brackets are at most $1-v$. Since $x_i$ depends only on the order, and $\E[1-v\mid\pi]\le1-X$ for every order (\cref{lem:mean}), we may replace $h_0$ by $1-X$ after taking expectations.
+
+\emph{Case $t\ge M/2$.} Take $p^\star=\bar p$ and mix the old-rival distributions with weights $\lambda$. By \cref{lem:round}, at each order the predecessor mass of $r^*$ is $\sum_k\lambda_kx_k$, so concavity at the fixed price $\bar p$ bounds the score on $r^*$ from below by the $\lambda$-average of the scores of the lists $r^k$ at price $\bar p$. The score is affine in the price with slope $-\gamma+P-a'X'$, and the common terms cancel because $\bar p=\sum_k\lambda_kp_k$; changing from the prices $p_k$ to $\bar p$ therefore costs at most
+\[
+ \Big|\sum_{i<k}\lambda_i\lambda_k(p_i-p_k)\,\E\big[P(x_i)-P(x_k)\big]\Big|
+ \ \le\ t(1-X)\sum_{i<k}\lambda_i\lambda_k\,2d_{ik}\,\big|p_i/t-p_k/t\big| .
+\]
+
+\emph{Case $t<M/2$.} Let $\mu_k\propto\lambda_k/(1-p_k)$ and $p^\star=\sum_k\mu_kp_k$. The arithmetic--harmonic mean inequality applied to the numbers $1-p_k$ gives $p^\star\ge\bar p$. Average the old-rival distributions with weights $\mu$ and apply concavity at the price $p^\star$, with weights $\lambda$ on the predecessor masses. Since $\mu_k(1-p_k)=\lambda_k(1-p^\star)$, the new-potential terms agree exactly with the $\mu$-average of the scores of the lists $r^k$ at their own prices $p_k$. The only loss is in the gains:
+\[
+ \sum_k(\mu_k-\lambda_k)\,\E[Z(x_k)]=\sum_{i<k}\mu_i\mu_k\,\frac{p_i-p_k}{1-p^\star}\,\E\big[Z(x_i)-Z(x_k)\big],
+\]
+which by monotonicity of $Z$,~\eqref{eq:diff} and~\eqref{eq:slopes}, and $1-p^\star\ge1-t/M$, is at most $t(1-X)\sum_{i<k}\mu_i\mu_k\,d_{ik}|p_i/t-p_k/t|/(1-t/M)$.
+
+In both cases, let $\omega_k$ denote the weights on the list scores ($\lambda$ or $\mu$). By~\eqref{eq:fee} the total loss is at most $3t(1-X)\sum_{i<k}\omega_i\omega_k\min(f_i,f_k)$. For at most three weights,
+\[
+       3\sum_{i<k}\omega_i\omega_k\min(f_i,f_k)\ \le\ \sum_k\omega_k f_k :
+\]
+writing $\min(f_i,f_k)=\int_0^\infty\ind[f_i\ge u,\,f_k\ge u]\,du$, at each level $u$ the weights with $f_k\ge u$ have some sum $a\le1$, and at most three numbers with sum $a$ have pairwise product sum at most $a^2/3\le a/3$. So the allowances~\eqref{eq:allow} cover the loss.
+\end{proof}
+
+\paragraph{Conclusion.} By \cref{lem:maj}(a) applied to $r^*$ and the actual rivals, the marked continuation test passes on the actual profile at $b=p^\star$, and by interpolation with the bridge point $\eps t$ at every $b$ between $\eps t$ and $p^\star$. By~\eqref{eq:slack}, the upper offer $B(t)$ of~\eqref{eq:price} lies below $\bar p\le p^\star$ and satisfies $B(t)\le t/M$, which proves~\eqref{eq:remaining}. Together with the fixed boxes, this proves~\eqref{eq:sumone} for every profile with all probabilities at most $M$, and completes the proof of \cref{prop:capacity}, subject to the finite checks described next.

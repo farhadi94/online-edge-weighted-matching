@@ -1,0 +1,54 @@
+\section{Verifying the interval tests}\label{app:endpoints}
+
+The program \ttt{posterior-opponent.py} reads the cost table and verifies the properties of \cref{def:table} and the interval tests \ref{E1}--\ref{E3} of \cref{sec:intervals}, using exact rational arithmetic.
+
+\subsection{One and two rivals}
+
+Condition on the key $\theta$ of the tested vertex. Each rival precedes it independently with probability $\theta$. The checker enumerates the subsets of preceding rivals and integrates their probabilities over each key class. If the new rival is not one of the listed rivals, one extra independent bit is included in this calculation. For the terminal test the listed rival serves as the old rival.
+
+Marked continuation uses the same exposure strips as in \cref{app:marked}. For the unmarked tests the checker splits only at exposure knots, and it splits the range of $t$ wherever a breakpoint value of the gain changes its affine formula. The possible predecessor masses are $0$ and $1-t$, and with two rivals also $M$ and $1-t-M$. The additional interior cuts of $t$ are at $v_j$, $M(1-v_j)/v_j$ and $(1-M)v_j$ for $0<j<N$. For the terminal test only $t=M$, $b=1$ is needed.
+
+For precision the checker regroups the polynomial. Fix the new rival and suppress its index in $F,G$. At a fixed $\xi$, let unsubscripted table entries and $b$ denote their interpolants in $\lambda$, with $s=1-b$. For each segment endpoint $i$ define
+\begin{align*}
+ T_i(v,X)={}&\sigma\big(Z_i(1-v)-\gamma b_i\big)+b_i F(v)
+    -s\big[G_i(v)-F_i(v)+(\PP_i-I)G(v)\big]\\
+ &-b_i aX+s\big[(a'_i-a_i)X+\sigma t_i a'(1-X)\big]
+          +\E_{A_i}[F_{A_i}(v)]-F(v),
+\end{align*}
+where $I$ is the identity operator. In marked continuation, the last difference uses~\eqref{eq:tilt} with $c=3.3$; it vanishes in the other tests with the stated choices. A lower bound for the score is $(1-\lambda)T_0+\lambda T_1$, as one sees by expanding and comparing with the interpolation of gains and posterior operators in \cref{app:marked}. For unmarked tests the gains are affine on the cell, and joint concavity suffices. Each $T_i$ has degree at most $(2,1)$ in $(\lambda,\xi)$. The checker forms ordinary Bernstein coefficients by averaging products over pairs of endpoints with a fixed sum of indices, applies~\eqref{eq:split} and~\eqref{eq:dual} to each coefficient, multiplies by the bilinear mean weights and finally by the endpoint weight $1-\lambda$ or $\lambda$. This gives the same degrees $(4,2)$ as in~\eqref{eq:finalcoeff}.
+
+\subsection{Unmarked tests at all positions}
+
+Test~\ref{E3} concerns arbitrary rival lists with entries at most $M$. At an unmarked level $q'=q$ and $X'=X$. Fix the new rival $B$, take $A=B$, and set $J(v)=F_B(v)-av$, which is convex and nonnegative. At $b=\eps t$ the expected score divided by $t>0$ is bounded below by the expectation of
+\begin{equation}\label{eq:dry}
+      \eps J(v)-(1-\eps t)\,\frac{\PP_0 J(v)-J(v)}{t},
+\end{equation}
+because the posterior mean equals the old mean and $\E[v\mid\pi]\ge X$. The numerator of the quotient is nonnegative by Jensen's inequality.
+
+Let $z=x/W$, $\mu=d_B/W$ and $e=I_B$ (with zero width for a rival outside the list). Given the key $\theta$ and the bit $e$,
+\[
+           \E[z\mid\theta,e]=(1-\mu)\theta+\mu e .
+\]
+Let $\hat a$ be the tabulated width; when positive it satisfies $\hat a\le1-M/W$ and $\hat a\le\frac12$. Put $L(z)=\pos{\hat a-z}$, $D(z)=\pos{z-1+\hat a}$ and $r=\min(\hat a,\mu)$. Then
+\begin{align}
+ \E[L(z)\mid\theta,e]&\le(\hat a-r)(1-\theta)^2+r(1-e)(1-\theta),\label{eq:tail}\\
+ \E[D(z)\mid\theta,e]&\le(\hat a-r)\theta^2+re\theta.\notag
+\end{align}
+For $\mu\le \hat a$ the remaining normalized widths are majorized by $[1-\hat a,\,\hat a-\mu]$, and the conditional expected tail is symmetric and convex in these widths, so it is maximized on this list. With these two widths and $e=0$, the left tail is positive only if the larger one does not precede, and it then equals $\hat a$ or $\mu$ according as the smaller one does not or does precede. With $e=1$ the value is $\hat a-\mu$ if neither precedes and zero otherwise. For $\mu\ge \hat a$ concentrate the remaining mass in one entry $1-\mu\ge \hat a$. These cases give the first bound, and reversing the order gives the second.
+
+\paragraph{Reducing to finitely many predecessor paths.} For each class and bit, the checker adds nonnegative multiples of $L$ and $D$ to~\eqref{eq:dry} and subtracts the corresponding conditional upper bounds~\eqref{eq:tail} after taking expectations; this yields a lower bound. The two multipliers are integer pairs supplied in the program, times $10^{-4}\min(q,0.18)$, and zero when the width is zero. At fixed $t$ the predecessor masses to check are
+\[
+  0,\ W,\ \eta t,\ \hat a W,\ (1-\hat a) W,\qquad
+  x=\frac{t v_j}{1-v_j}\quad\big(0<j<N,\ \eta t<x\le W\big).
+\]
+Between consecutive positions the gains and tails are affine in $x$, so the adjusted expression is concave by the perspective argument. At the positions themselves the gain is $Z_0$, since $\eta t<\hat aW$ whenever smoothing is used. The cuts of $t$ at the interior values
+\[
+      v_j,\qquad \frac{c_0(1-v_j)}{v_j+c_0(1-v_j)}\quad(c_0=\hat a,\,1-\hat a),
+\]
+together with the original ranges, keep all formulas fixed on each piece; further subdivisions increase precision.
+
+Along each affine predecessor path the Jensen gap in~\eqref{eq:dry} is convex in $t$, so its ratio to $t$ is at most the worse endpoint ratio; at a zero left endpoint the gap vanishes and the right ratio suffices. On $[t_0,t_1]$ the multiplier is bounded by $1-\eps t_0$. The conservative value at each mesh point is assigned to both ends of the range of $x/W$ on the path; these extremes occur at the segment endpoints, and the enlarged range, rounded outwards, stays within the same linear piece of each tail because both tail breakpoints lie on the rounding grid.
+
+\paragraph{Averaging without independence assumptions.} Between exposure knots the checker interpolates the lower bounds at the two ends. For each position and both exposure endpoints it takes a supporting line in $v$ from the lower hull and evaluates it at the lower mean bound if its slope is nonnegative and at the upper bound otherwise. As in~\eqref{eq:finalcoeff}, interpolation of lines and mean bounds yields a quadratic lower bound with two endpoint coefficients and a middle coefficient from the two crossed evaluations.
+
+For each coefficient, class and bit, the checker adds the tail terms and takes the lower hull in $z$, which is a minorant between positions by the concavity just proved. By Jensen's inequality this hull may be evaluated at $(1-\mu)\E[\theta\mid\tau,e]+\mu e$. Subtracting the corresponding multiples of the right sides of~\eqref{eq:tail}, averaged within the class and bit, and summing with the class and bit probabilities (exact integrals of polynomials) gives a convex piecewise linear function of $\mu$ on each side of $\hat a$. The checker tests it up to $\min(1,M/(1-t_1))$. It suffices that a sum of supporting lines is nonnegative at both ends; two affine lower bounds with endpoint values $(a,b)$ and $(c,d)$, where $a<0\le b$ and $d<0\le c$, also suffice when $bc\ge ad$, since their nonnegative ranges then overlap. The program searches for such lines by bisection, subdividing exposure intervals as needed, and accepts only after proving the inequality on the entire parameter interval.

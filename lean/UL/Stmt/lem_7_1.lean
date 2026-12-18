@@ -1,0 +1,53 @@
+import Mathlib
+import UL.Def.def_4_1
+import UL.Def.def_5_2
+import UL.Def.def_5_4
+import UL.Def.def_5_7
+import UL.Def.def_rival_list
+import UL.Def.def_t2_majorization
+set_option autoImplicit false
+
+namespace UL
+
+/-- Lemma 7.1 (paper p.20). Exactly the paper's statement, as a Prop.
+Zero entries of `rStar` are filtered out before forming `dStar` so that zero-padding
+under (T2) does not create extra independent zero-mass old rivals beyond `V \ {i}`
+and the single phantom vertex (cf. the proof of Lemma 7.1). -/
+def S_lem_7_1 : Prop :=
+  ∀ (T : CostTable), T.Valid →
+  ∀ {V : Type*} [Fintype V] [DecidableEq V]
+    (d : V → ℝ) (hd : d ∈ stdSimplex ℝ V)
+    (i : V) (hi : 0 < d i)
+    (rStar : List ℝ),
+    IsRivalList (1 - d i) (rStar : Multiset ℝ) →
+    (∀ {m : ℕ} (a : Fin m → ℝ), (List.ofFn a : Multiset ℝ) = rivalList d i →
+      Majorizes (fun k : Fin rStar.length => rStar[k]) a) →
+    let rStarPos : List ℝ := open Classical in rStar.filter (fun x => decide (0 < x))
+    let dStar : Option (Fin rStarPos.length) → ℝ := fun
+      | none => d i
+      | some k => rStarPos[k]
+    let iStar : Option (Fin rStarPos.length) := none
+    (∀ (η : ℝ), ValidSmoothingParam (d i) η →
+      ∀ (b s : ℝ), ValidBenchmarkCoeffs b s →
+        meshTestPasses T iStar dStar
+          (fun πStar => smoothedControl (d i) (predecessorMass dStar πStar.precedes iStar) η)
+          b s 1 →
+        meshTestPasses T i d
+          (fun π => smoothedControl (d i) (predecessorMass d π.precedes i) η)
+          b s 1) ∧
+    (∀ (tests : Set (ℝ × ℝ × ℝ)),
+      (∀ p ∈ tests, ValidBenchmarkCoeffs p.1 p.2.1 ∧ IsRelevanceBit p.2.2) →
+      ∀ (ZStar : PermanentOrder (Option (Fin rStarPos.length)) → ℝ → ℝ),
+        (∀ πStar : PermanentOrder (Option (Fin rStarPos.length)),
+          IsControl (d i) (predecessorMass dStar πStar.precedes iStar) (ZStar πStar)) →
+        (∀ p ∈ tests, meshTestPasses T iStar dStar ZStar p.1 p.2.1 p.2.2) →
+        ∃ (w : PermanentOrder V → PermanentOrder (Option (Fin rStarPos.length)) → ℝ),
+          (∀ π πStar, 0 ≤ w π πStar) ∧
+          (∀ π, ∑ πStar : PermanentOrder (Option (Fin rStarPos.length)), w π πStar = 1) ∧
+          let Z : PermanentOrder V → ℝ → ℝ := fun π r =>
+            ∑ πStar : PermanentOrder (Option (Fin rStarPos.length)), w π πStar * ZStar πStar r
+          (∀ π : PermanentOrder V,
+            IsControl (d i) (predecessorMass d π.precedes i) (Z π)) ∧
+          (∀ p ∈ tests, meshTestPasses T i d Z p.1 p.2.1 p.2.2))
+
+end UL

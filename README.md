@@ -1,127 +1,55 @@
-# Online Edge-Weighted Matching Beyond 0.55
+# A 0.6-Competitive Algorithm for Edge-Weighted Online Bipartite Matching with Free Disposal
 
-Code and Lean proofs accompanying the paper by Alireza Farhadi and Mohammad
-Hajiaghayi. The main result is a **0.556195** competitive guarantee for
-edge-weighted online bipartite matching with free disposal.
+Paper, verifier and Lean 4 proof by Alireza Farhadi and Mohammad Hajiaghayi.
 
-This repository contains the numerical certificate programs, generated Lean
-proofs, generators, pinned dependency manifests, and verification tools.
-The manuscript and its PDF are distributed separately.
+We give a randomized online algorithm for edge-weighted online bipartite matching with free disposal
+whose expected value is at least **0.6** times the weight of a maximum matching on every input. The
+proof ends with a finite computation in exact arithmetic. The main theorem, including this
+computation, is formally verified in Lean 4.
 
-## Main artifacts
+This branch accompanies the new version of arXiv:2611.06896. The code for the first version
+(*Online Edge-Weighted Matching Beyond 0.55*, ratio 0.556195, a different method) is on the
+[`main`](https://github.com/farhadi94/online-edge-weighted-matching/tree/main) branch.
 
-| Path | Purpose |
+| Path | Content |
 | --- | --- |
-| [paper/verifiers/](paper/verifiers/) | Canonical exact-score and all-threshold tournament verifiers; SHA-256 manifest |
-| [research/lean/tournament1000/Main1000.lean](research/lean/tournament1000/Main1000.lean) | Main 0.556195 Lean theorem |
-| [research/lean/tournament1000/](research/lean/tournament1000/) | Generated proofs and generators for the 1000-candidate tournament |
-| [WeightedMatchingLean/](WeightedMatchingLean/) | Original Lean project, shared foundations, and locked dependencies |
-| [scripts/](scripts/) | Build, numerical verification, and source-integrity tools |
-| [VERIFICATION.md](VERIFICATION.md) | What was checked and what the formal theorem covers |
+| [`paper/main.pdf`](paper/main.pdf) | The paper |
+| [`paper/`](paper/) | LaTeX source |
+| [`paper/anc/`](paper/anc/) | Verifier (Python and C++) and certificate data |
+| [`lean/`](lean/) | Lean 4 proof |
 
-The repository includes all 4,860 project Lean source files, including earlier
-proof versions and auxiliary audits. Generated proofs account for most of the
-checkout size (about 854 MB of Lean source). Compiler binaries, dependency
-checkouts, build caches, and private credentials are excluded.
+## Run the verifier
 
-## Quick checks
-
-Python 3.12 is recommended. From the repository root:
-
-```sh
-make check
-make score
+```bash
+cd paper/anc
+bash certificate/scan/opponent/check.sh
 ```
 
-`make check` uses only the Python standard library. It checks the canonical
-source hashes, verifier failure handling, interval arithmetic, cache
-invalidation, score bounds, local algebra, and the original Lean source
-inventory. It does not compile Lean or replay every tournament threshold.
-`make score` checks exact rational score and implementation margins; its
-standard-library fallback can take several minutes.
+This replays every finite check used in the paper and prints `PASS 0.60001` after about 5–6 minutes.
+It needs Bash, Python 3.10 or later, and a C++20 compiler with 128-bit integers.
 
-The two programs in `paper/verifiers/` are the authoritative numerical sources.
-They are independent of the manuscript. Do not run them with Python optimization
-(`-O` or `PYTHONOPTIMIZE`), which disables proof assertions.
+## Check the Lean proof
 
-## Complete numerical certificates
+With [elan](https://github.com/leanprover/elan) installed:
 
-The independent Decimal backend needs only the Python standard library:
-
-```sh
-make tournament-decimal
+```bash
+cd lean
+lake exe cache get
+lake build UL.Final UL.FinalPoly
 ```
 
-For the original Arb backend, use Python 3.12 and the pinned dependency:
+This takes about 7 CPU-hours, almost all of it for one numerical check. The main theorem is
+`UL.T_thm_1_1` in [`lean/UL/Final.lean`](lean/UL/Final.lean), and its statement uses only the
+definitions in [`lean/UL/Def/def_2_problem.lean`](lean/UL/Def/def_2_problem.lean).
 
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-make score tournament PYTHON=.venv/bin/python
+The proof uses Lean's three standard axioms, and two more (`Lean.ofReduceBool`,
+`Lean.trustCompiler`) because one check runs as compiled Lean code. The Python and C++ programs are
+not trusted. The polynomial-time version of the algorithm is also formalized, with running time
+measured in a cost model defined in Lean. See [`lean/README.md`](lean/README.md) for details.
+
+## Compile the paper
+
+```bash
+cd paper
+tectonic -X compile main.tex
 ```
-
-Both runs must report `PASS` for every multiplicity `2,...,m-1`: **12,915**
-chords for `m=500` and **30,105** for `m=1000`. Every accepted chord covers an
-entire interval of real thresholds. The supplied certificate data and
-verification reports do not replace a fresh replay.
-
-## Lean verification
-
-The maintained main theorem is
-
-```lean
-WeightedMatching.Tournament1000.main_0556195 : PaperCompetitive (111239 / 200000)
-```
-
-It requires **Lean 4.19.0** and the exact dependency revisions in
-[WeightedMatchingLean/lake-manifest.json](WeightedMatchingLean/lake-manifest.json).
-With Python 3.12+, `git`, `curl`, and `zstd` installed, the workspace installer
-obtains the pinned toolchain and dependencies:
-
-```sh
-python3 scripts/bootstrap_lean.py
-source .tools/lean-env.sh
-make lean-main JOBS=2
-```
-
-Alternatively, supply the pinned compiler explicitly after installing the
-locked dependency checkouts:
-
-```sh
-make lean-main LEAN=/path/to/lean JOBS=2
-```
-
-The first source build compiles 6,419 modules and is substantial. Successful
-runs check the exact theorem type and audit all public declarations in its
-import closure. A successful report has `status: PASS` and
-`main_theorem_proved: true`. The cache binds sources, compiled objects, compiler,
-configuration, and transitive dependencies; incomplete provenance triggers
-recompilation.
-
-The formal theorem retains two explicit literature assumptions: the calibrated
-Blanc–Charikar multiset selector and an independent categorical sampler, in
-addition to Lean's standard logical axioms. Expected polynomial running time,
-tightness of the ideal algorithm, and optimization characterizations are
-analytical arguments outside this Lean statement. See [VERIFICATION.md](VERIFICATION.md).
-
-`make lean` checks the original **0.556** development. Use `make lean-main`
-for the paper's **0.556195** theorem. Original-source audit metadata is retained
-for reproducibility; its older guarantee is not the maintained main target.
-
-## Continuous integration
-
-Pushes and pull requests run the fast source checks and exact score verifier.
-The **Code and Lean verification** workflow can be run manually to replay both
-numerical backends and compile both Lean targets. The main and original Lean
-jobs are separate so their guarantees cannot be confused.
-
-## Source integrity
-
-[paper/verifiers/manifest.json](paper/verifiers/manifest.json) pins the two
-canonical numerical programs. `make check-verifiers` checks those hashes and
-the Decimal adapter's source pin. Regenerating proof data or changing a
-verifier requires rechecking the corresponding certificates and reviewing
-all source-digest allowlists.
-
-The MIT license supplied with the original Lean project is retained in
-[WeightedMatchingLean/LICENSE](WeightedMatchingLean/LICENSE).

@@ -1,0 +1,23 @@
+\section{Model and preliminaries}\label{sec:prelim}
+
+\paragraph{The problem.}
+Let $L=\{1,\dots,n\}$ be the set of offline vertices. Online vertices (\emph{arrivals}) come one at a time. When an arrival comes, it reveals a nonnegative weight $w_i$ for every $i\in L$; a missing edge is a weight of zero. The algorithm must immediately assign the arrival to at most one offline vertex, or discard it. An offline vertex may be assigned any number of arrivals, and its \emph{value} is the largest weight among them (zero if none). This is \emph{free disposal}: a vertex can be assigned a new edge at any time, and it then implicitly disposes of its previous, lighter edges. We write $R_i$ for the current value of vertex $i$ and $\ALG=\sum_i R_i$ for the final total value. $\OPT$ denotes the maximum weight of a matching in the whole graph, computed in hindsight. The input (graph, weights and arrival order) is fixed in advance by an oblivious adversary, independently of the algorithm's random choices. An algorithm is \emph{$\gamma$-competitive} if $\E[\ALG]\ge\gamma\cdot\OPT$ on every input.
+
+\paragraph{Level decomposition.}
+For a nonnegative random variable $R_i$ we have $R_i=\int_0^\infty\ind[R_i\ge w]\,dw$ and hence
+\begin{equation}\label{eq:levels}
+  \E[R_i]=\int_0^\infty \Pr(R_i\ge w)\,dw .
+\end{equation}
+We say that $i$ is \emph{covered at level $w$} if $R_i\ge w$. An arrival offering weight $w_i$ to vertex $i$ is \emph{relevant} for $i$ at every level $w\le w_i$: if it is assigned to $i$, it covers $i$ at all these levels. At levels above $w_i$ it is irrelevant for $i$, but it still affects the random state of the algorithm. This decomposition, which turns a weighted problem into a continuum of coverage problems, is standard~\cite{DHKMY16,FHTZ22}. The main difficulty is that the same random decisions must serve all levels simultaneously.
+
+\paragraph{Notation.}
+We write $\pos{z}=\max(z,0)$ and $\ind[\cdot]$ for indicators. We add a \emph{dummy} offline vertex $0$ that is offered weight $0$ on every arrival; assigning an arrival to the dummy means discarding it. Let $\Delta$ be the probability simplex on $L\cup\{0\}$. For a vector $d\in\Delta$, the entry $d_i$ will be the probability that the current arrival is assigned to $i$.
+
+\paragraph{Tools.} We use four standard facts.
+
+\begin{enumerate}[label=(T\arabic*),leftmargin=*,itemsep=3pt]
+\item\label{tool:jensen} \emph{Convexity and information.} If $f$ is convex, then $(z,q)\mapsto z f(q/z)$ (the \emph{perspective} of $f$) is jointly convex on $z>0$. Consequently, if $A$ is an event and $\mathcal G\subseteq\mathcal G'$ are $\sigma$-algebras, then $\E[f(\Pr(A\mid\mathcal G'))]\ge \E[f(\Pr(A\mid\mathcal G))]$: refining the information can only increase the expectation of a convex function of a conditional probability.
+\item\label{tool:maj} \emph{Majorization}~\cite{MOA11}. For nonnegative vectors $a,b$ with equal sums (padded with zeros to equal length), $b$ \emph{majorizes} $a$ if, after sorting both in decreasing order, every prefix sum of $a$ is at most the corresponding prefix sum of $b$. Equivalently, $a$ is a convex combination of coordinate permutations of $b$. Intuitively, $b$ is a ``more concentrated'' version of $a$.
+\item\label{tool:kakutani} \emph{Kakutani's fixed-point theorem}~\cite{Kak41}. If $K$ is a nonempty compact convex subset of $\mathbb R^k$ and $\Gamma$ maps each point of $K$ to a nonempty convex subset of $K$, with closed graph, then $x\in\Gamma(x)$ for some $x\in K$.
+\item\label{tool:minimax} \emph{Minimax theorem}~\cite{Sion58}. If $P(\xi,\zeta)$ is continuous on a product of two compact convex subsets of Euclidean spaces, concave in $\xi$ and convex in $\zeta$ (for example, affine in each), then $\max_\xi\min_\zeta P=\min_\zeta\max_\xi P$.
+\end{enumerate}

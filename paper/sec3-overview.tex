@@ -1,0 +1,177 @@
+\section{A guided tour of the algorithm and its analysis}\label{sec:overview}
+
+This section explains the main ideas informally. Everything stated here is made precise in \cref{sec:scan,sec:potential,sec:reduction,sec:intervals,sec:concentration,sec:verification}.
+
+\subsection{Why correlation helps, and the obstacle for weighted matching}
+
+Suppose two arrivals each give vertex $i$ probability $\frac12$. If the two decisions are independent, $i$ ends up uncovered with probability $\frac14$. If instead the second arrival could go to $i$ exactly when the first one did not, $i$ would always be covered. Online correlated selection exploits this effect: a vertex that has lost before should be more likely to win now. For unweighted matching, ``having lost'' is a single bit. With edge weights, a vertex has a whole \emph{coverage curve} $w\mapsto\ind[R_i\ge w]$, and $\E[R_i]=\int_0^\infty\Pr(R_i\ge w)\,dw$. An arrival offering weight $w_i$ can improve coverage only at levels $w\le w_i$; at higher levels it is irrelevant, yet the random decisions it triggers still change the joint law of everything. A good selection rule must therefore favor $i$ at all levels where $i$ is uncovered, simultaneously, and the analysis must cope with arrivals that change the state without improving coverage at a given level.
+
+\subsection{The selection layer: one random order, one scan}\label{sec:overview-scan}
+
+\paragraph{The scan.} Before the first arrival, every offline vertex $i$ (including the dummy) draws an independent uniform key $\theta_i\in[0,1]$. These keys define a permanent random order, exactly as in Ranking. Suppose the current arrival should be assigned to vertex $i$ with probability $d_i$, where $d\in\Delta$ is chosen by the allocation layer described below. We scan the vertices in increasing order of key and keep a \emph{tentative winner}. For the vertex $i$ being scanned, let
+\[
+ t=d_i,\qquad x=\sum_{j\prec i}d_j,\qquad y=x+t ,
+\]
+where $j\prec i$ means that $j$ comes before $i$ in the order. We call $x$ the \emph{predecessor mass} of $i$. Vertex $i$ \emph{enters}, that is, replaces the tentative winner, with some probability, and at the end the last vertex that entered receives the arrival (\cref{fig:scan}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=13cm,y=1cm,
+   v/.style={circle,draw=ink,fill=soft,thick,minimum size=5.5mm,inner sep=0pt,font=\scriptsize}]
+\draw[-{Latex}] (0,0) -- (1.03,0) node[right,font=\footnotesize]{key $\theta$};
+\foreach \c/\lab in {0.09/{.09},0.24/{.24},0.5/{.50}} {
+  \draw[gray,dashed] (\c,-0.25) -- (\c,0.6);
+  \node[below,font=\scriptsize,gray] at (\c,-0.25) {$\lab$};
+}
+\node[below,font=\scriptsize] at (0,-0.25) {$0$};
+\node[below,font=\scriptsize] at (1,-0.25) {$1$};
+\node[font=\scriptsize,gray] at (0.045,0.75) {class 1};
+\node[font=\scriptsize,gray] at (0.165,0.75) {class 2};
+\node[font=\scriptsize,gray] at (0.37,0.75) {class 3};
+\node[font=\scriptsize,gray] at (0.75,0.75) {class 4};
+\node[v] (A) at (0.06,0.2) {$a$};
+\node[v] (B) at (0.2,0.2) {$b$};
+\node[v,fill=white,draw=gray] (C) at (0.33,0.2) {$c$};
+\node[v,fill=accent!25,draw=accent] (D) at (0.46,0.2) {$i$};
+\node[v] (E) at (0.66,0.2) {$e$};
+\node[v] (F) at (0.88,0.2) {$\varnothing$};
+\begin{scope}[yshift=-1.5cm]
+\fill[ink!35] (0,0) rectangle (0.10,0.45);
+\fill[ink!55] (0.10,0) rectangle (0.35,0.45);
+\fill[accent!60] (0.35,0) rectangle (0.65,0.45);
+\fill[ink!35] (0.65,0) rectangle (0.85,0.45);
+\fill[black!15] (0.85,0) rectangle (1.0,0.45);
+\draw (0,0) rectangle (1,0.45);
+\foreach \a/\b/\l in {0/0.10/a,0.10/0.35/b,0.35/0.65/i,0.65/0.85/e,0.85/1/\varnothing}
+   \node[font=\scriptsize] at ({(\a+\b)/2},0.225) {$d_{\l}$};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,-0.08) -- node[below=3pt,font=\scriptsize]{$x$ (predecessor mass of $i$)} (0.35,-0.08);
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0.35,-0.08) -- node[below=3pt,font=\scriptsize]{$t=d_i$} (0.65,-0.08);
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,-0.62) -- node[below=3pt,font=\scriptsize]{$y=x+t$} (0.65,-0.62);
+\node[anchor=east,font=\footnotesize,align=right] at (-0.01,0.225) {selection\\mass};
+\end{scope}
+\end{tikzpicture}
+\caption{One arrival in the selection layer. Vertices are scanned in increasing order of their permanent keys; the dashed lines show the four \emph{key classes} used by the potential. Vertex $c$ has $d_c=0$ and is skipped; $\varnothing$ is the dummy. The bar below shows the selection probabilities $d$ in scan order. When vertex $i$ is scanned, the earlier vertices carry total mass $x$, and $i$ enters (replaces the tentative winner) with a probability that depends on its current value. The last vertex to enter wins the arrival.}
+\label{fig:scan}
+\end{figure}
+
+A simple telescoping fact makes this scan useful: whatever vertex is the tentative winner just after $i$ is scanned, it survives all later vertices with probability exactly $y$. Indeed, a later vertex $j$ with prefix sums $x'\to y'$ lets the tentative winner survive with probability $x'/y'$, and these ratios telescope to $y$ because the final prefix sum is $1$. Hence if $i$ enters with probability $t/y$, it wins with probability exactly $t=d_i$. This is true no matter \emph{how} $i$'s entry decision correlates with its own state, and whatever valid controls the other vertices use.
+
+\paragraph{Enter in your worst outcomes.} We use this freedom to correlate. Let $U_i\in[0,1]$ be the \emph{conditional quantile} of $R_i$ given the information $\HH_i$ about the vertices that precede $i$ (with ties broken uniformly at random). Then $U_i$ is uniform, and for \emph{every} level $w$,
+\[
+     \{R_i<w\}=\{U_i\le r\},\qquad\text{where } r=\Pr(R_i<w\mid\HH_i) .
+\]
+So a small quantile means ``$i$ is uncovered at many levels''. The basic rule (in the analysis we use its piecewise linear interpolation on a mesh, \cref{def:control}) is: \emph{$i$ enters if and only if $U_i\le t/y$}. It enters with probability $t/y$, so it wins with probability exactly $t$, but it does so in the $t/y$ fraction of its outcomes in which its current value is lowest. The probability that $i$ wins \emph{and} was uncovered at level $w$ is then
+\[
+   Z_0(r)=y\cdot\Pr(U_i\le\min(r,t/y))=\min(t,\;y\,r),
+\]
+compared with $t\,r$ under independent selection. More generally, the algorithm may use any \emph{control} $Z$ with $Z(0)=0$, $Z(1)=t$, $0\le Z'\le y$ and $Z(r)\ge tr$, and enter with probability $Z'(U_i)/y$. These are exactly the piecewise linear curves lying between $tr$ and $\min(t,yr)$. One quantile serves all levels at once. Besides $Z_0$, the analysis uses \emph{smoothed} controls, which correlate less when $x$ is tiny and make the local inequalities concave in $x$, and \emph{averages} of controls, which arise from the majorization argument of \cref{lem:maj}.
+
+\paragraph{Why condition on predecessors.} The \emph{record} $\HH_i$ consists of the order and, for each past arrival, the entry decisions of the vertices before $i$ and the identity of the winner if it came before $i$. The algorithm knows the conditional law of $R_i$ given $\HH_i$, because it knows all its past actions. Conditioning on the information about the \emph{earlier} vertices is what makes the scan consistent: the earlier vertices' entry decisions depend only on information contained in $\HH_i$ and on fresh coins, so they do not disturb the uniformity of $U_i$. After the arrival, the only new information relevant to $i$ is whether the winner came \emph{before} $i$ or not. Consequently, the conditional coverage probability $v=\Pr(R_i\ge w\mid\HH_i)$ splits into just two branches (\cref{lem:posterior} and \cref{fig:branches}). If an earlier vertex won, which happens with probability $x$, the coverage probability of $i$ goes \emph{up}: $i$ did not enter, which tells us that its value is likely high. Otherwise it goes down at irrelevant levels (and up at relevant levels, where $i$ may have won).
+
+\begin{example}[Where the correlation comes from]\label{ex:three}
+Correlation is only possible when uncertainty about $R_i$ remains \emph{after} conditioning on the predecessors. With two vertices $i,j$ and two arrivals split $\frac12/\frac12$ between them, there is none: if $j\prec i$, the record of $i$ reveals who won the first arrival, so $R_i$ is known; if $i\prec j$, then $x=0$ and $Z_0(r)=tr$. Now take three vertices. Arrival~1 is split $\frac12/\frac12$ between $i$ and $j$, and arrival~2 (of the same weight) between $i$ and $k$. In the order $k\prec i\prec j$, the record of $i$ contains nothing about arrival~1, so $R_i$ is $0$ or $w$ with probability $\frac12$ each. At arrival~2, $x=\frac12$ and $t/y=\frac12$, so $i$ enters exactly when $R_i=0$, and it then survives with probability $y=1$: vertex $i$ is \emph{always} covered. In the other five orders selection is independent, so overall $\Pr(i\text{ uncovered})=\frac56\cdot\frac14=\frac5{24}<\frac14$. The potential must track how much of this benefit is available; this is why it depends on the key class of $i$ and on whether a rival comes before~$i$.
+\end{example}
+
+\subsection{The potential and the local inequality}\label{sec:overview-potential}
+
+The analysis is an amortized (potential-function) argument, close in spirit to online primal-dual analyses. For each vertex $i$ and level $w$ we maintain a quantity $\Phi_i(w)\ge0$ and set $\Phi_i=\int_0^\infty\Phi_i(w)\,dw$. Fix any matching $\OPT$ in hindsight. We want to show that at every arrival, in expectation,
+\begin{equation}\label{eq:overview-invariant}
+ \text{(gain of the algorithm)} \;+\;\Phi_{j}\;-\!\!\sum_{i\text{ matched later by }\OPT}\!\!\big(\Phi_i^{\text{new}}-\Phi_i\big)\;\ge\;\gamma\cdot w_{j},
+\end{equation}
+where $j$ is the vertex to which $\OPT$ matches the current arrival (or the dummy). Summing over arrivals, the potential terms telescope: every increase in the potential of a vertex that $\OPT$ still needs must be paid for by the algorithm's gain, and the accumulated potential is cashed in when $\OPT$ finally uses that vertex. The result is $\E[\ALG]\ge\gamma\cdot\OPT$. In this sense $\Phi_i$ plays the role of the dual variable $\alpha_i$ of offline vertex $i$, and~\eqref{eq:overview-invariant} plays the role of approximate dual feasibility $\alpha_i+\beta_j\ge\gamma w_{ij}$, with the gain of the current arrival in place of $\beta_j$. Unlike in randomized primal-dual analyses, $\Phi_i$ is \emph{deterministic}: it is an expectation over the selection layer, hence a function of the planner's past actions only.
+
+\paragraph{What the potential looks like.} At level $w$, the potential of $i$ is
+\[
+  \Phi_i(w)=\max_{B}\ \E\Big[F_{\tau(i),\,\ind[B\prec i],\,q}\big(v\big)\Big]-a_q X,
+  \qquad v=\Pr(R_i\ge w\mid\HH_i),
+\]
+where:
+\begin{itemize}[itemsep=1pt]
+\item $F_{\tau,e,q}$ is a convex, increasing, piecewise linear function from a finite table. Because $F$ is convex, any information that spreads the conditional coverage apart raises the potential (\cref{fig:branches}), even if it comes from an arrival that cannot cover $i$ at level $w$, and the algorithm must pay for that.
+\item $q$ and $X$ are two deterministic \emph{exposure statistics}: the (capped) total probability that previous relevant arrivals were offered to $i$, and the coverage probability that independent selection would have achieved. They bound the possible mean of $v$ from both sides. The baseline $a_qX$ is subtracted so that $\Phi_i$ starts at $0$ and stays nonnegative.
+\item $\tau(i)\in\{1,2,3,4\}$ is the \emph{key class} of $i$, a coarse version of its position in the order (\cref{fig:scan}). A vertex early in the order has little predecessor mass, so its control can do little correlation ($Z_0(r)=tr$ when $x=0$), while a vertex late in the order can correlate strongly; the potential reflects this.
+\item $B$ ranges over all other vertices and one phantom vertex with an independent key, and $e=\ind[B\prec i]$ records whether this \emph{rival} precedes $i$. The maximum is taken \emph{after} the expectation, so it is a deterministic choice that may differ by level and by arrival. This lets the analysis pay for the rival used after the arrival with a \emph{mixture} of rivals before it, without the algorithm ever having to identify a rival.
+\end{itemize}
+
+For one arrival, one vertex and one level, the contribution of $i$ to \eqref{eq:overview-invariant} is controlled by a \emph{local score}
+\[
+ \underbrace{\sigma\big(Z(r)-\gamma b\big)}_{\text{gain vs.\ benchmark now}}
+ +\underbrace{(b+s)\big(\text{old potential}\big)}_{\text{credit}}
+ -\underbrace{s\big(\text{new potential}\big)}_{\text{debit}},
+\]
+where $\sigma=\ind[w\le w_i]$ indicates relevance, $b$ is the probability that the benchmark uses $i$ now and $s$ the probability that it uses $i$ later. The old potential is weighted by $b+s$ because it is cashed in either now or later. Two values of $s$ suffice: $s=0$ (the \emph{terminal} test: the benchmark never uses $i$ again) and $s=1-b$ (the \emph{continuation} test: it may).
+
+\subsection{The allocation layer: a game against all benchmarks}\label{sec:overview-game}
+
+The algorithm does not know $\OPT$. Since the required inequality is linear in the benchmark's probabilities $(p,s)$ and in the algorithm's mixed strategy, the minimax theorem shows that it suffices to prove: \emph{if the algorithm knew the benchmark's fractional assignment $p$ of the current arrival, it could satisfy all local inequalities} (\cref{prop:capacity}). The algorithm then plays the optimal mixed strategy of this small game at every arrival; it can compute it because the law of the selection layer is a known function of the past actions.
+
+\paragraph{Benchmark intervals and a fixed point.} Fix $p$. For a candidate selection vector $d$, we show that vertex $i$ passes all its tests for every benchmark probability $b$ in an interval $[\delta d_i,u_i(d)]$:
+\begin{itemize}[itemsep=1pt]
+\item The \emph{lower end} comes from irrelevant levels. If $b$ is too small compared with $d_i$, the information revealed by selecting $i$ costs more potential than the benchmark credit pays for. A uniform lower end $\delta d_i$ with $\delta=0.49$ works.
+\item The \emph{upper end} comes from relevant levels in the continuation test: if $b$ is too large compared with $d_i$, the gain $Z(r)$ cannot keep up with $\gamma b$. The achievable upper end depends on how the rest of the arrival is spread over the other vertices, since this determines the distribution of the predecessor mass $x$.
+\end{itemize}
+Since $\sum_i\delta d_i\le\delta<1$, if we can also guarantee $\sum_i u_i(d)\ge1$ for every $d$, then a fixed-point argument produces $d$ with $p_i\in[\delta d_i,u_i(d)]$ for all $i$ (\cref{lem:fixed}). Since also $u_i(d)\le d_i/M$ with $M=0.66$, the resulting selection probabilities satisfy $0.66\,p_i\le d_i\le 2.04\,p_i$: the planner distorts the benchmark, but only boundedly.
+
+\subsection{The crux: concentrated profiles}\label{sec:overview-crux}
+
+Proving $\sum_iu_i(d)\ge1$ is where most of the work lies. The test for vertex $i$ depends on the other vertices mainly through the law of the predecessor mass $x$ (and the rival bits), which is determined by the \emph{rival list}, i.e., the multiset of the other selection probabilities. The local score is concave in $x$, so a more concentrated rival list (one that majorizes the actual list) produces a more spread-out $x$ and is \emph{harder}. Thus we may replace the actual rivals by a worst-case concentrated list compatible with a few summary statistics of $d$ (\cref{lem:maj}).
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=0.85cm,y=14cm]
+\def\gR{0.04}\def\R{0.12}
+\foreach \i/\d in {1/0.27,2/0.19,3/0.14,4/0.10,5/0.08,6/0.06,7/0.05,8/0.04,9/0.03,10/0.02,11/0.015,12/0.01} {
+  \pgfmathsetmacro{\lo}{min(\d,\gR)}
+  \pgfmathsetmacro{\mi}{min(\d,\R)}
+  \fill[ink!45] (\i-0.38,0) rectangle (\i+0.38,\lo);
+  \ifdim \d pt>\gR pt \fill[ink!20] (\i-0.38,\gR) rectangle (\i+0.38,\mi); \fi
+  \ifdim \d pt>\R pt \fill[accent!35] (\i-0.38,\R) rectangle (\i+0.38,\d); \fi
+  \draw (\i-0.38,0) rectangle (\i+0.38,\d);
+}
+\draw[gray,dashed] (0.3,\gR) -- (12.7,\gR) node[right,font=\scriptsize,black]{$h=gH$};
+\draw[gray,dashed] (0.3,\R) -- (12.7,\R) node[right,font=\scriptsize,black]{$H$};
+\draw[-{Latex}] (0.3,0) -- (0.3,0.3) node[above,font=\footnotesize]{$d_i$};
+\draw (0.3,0) -- (12.7,0);
+\node[font=\scriptsize,align=left,anchor=west] at (13.6,0.27) {\textcolor{accent!35}{$\blacksquare$} excess above $H$: total $V=A_H$};
+\node[font=\scriptsize,align=left,anchor=west] at (13.6,0.235) {\textcolor{ink!20}{$\blacksquare$} middle layer: $n_1=(A_h-A_H)/(H-h)$ slots};
+\node[font=\scriptsize,align=left,anchor=west] at (13.6,0.20) {\textcolor{ink!45}{$\blacksquare$} bottom layer: $n_0=(1-A_h)/h$ slots};
+\node[font=\scriptsize] at (6.5,-0.025) {selection probabilities, sorted in decreasing order};
+\end{tikzpicture}}
+\caption{The ``layer cake'' of a selection profile $d$ (schematic). Two thresholds $h=gH<H$ cut every bar into a bottom layer, a middle layer and an excess; here $A_c=\sum_i\pos{d_i-c}$ is the total excess above $c$. The two \emph{counts} $n_0,n_1$ measure how many full slots of each layer are filled. Given $H$, the counts and the excess, the most concentrated rival list compatible with them is explicit, and the local tests depend on the profile only through it.}
+\label{fig:layers}
+\end{figure}
+
+Since $\sum_i\delta d_i<1$, some vertices must afford benchmark probabilities \emph{above} their selection probability. A vertex with a large share of the arrival can do this, because it controls a large part of the scan and can correlate strongly. We therefore use \emph{price curves} $B(t)$ that move benchmark budget from vertices with small selection probability to vertices with large selection probability, and that are budget-balanced by construction: $\sum_iB(d_i)\ge1$ (\cref{sec:concentration}). What remains is to check that each vertex can afford $B(d_i)$ against the worst-case rival list compatible with a few summary statistics of the profile (\cref{fig:layers}). The space of profiles is covered by finitely many regions, each with its own price curve: a single dominant vertex with $d_i\ge0.66$ (handled directly), dispersed profiles and a transition region (handled by $284$ boxes with fixed thresholds), and concentrated profiles (handled by $310$ regions with thresholds that adapt to the profile); for concentrated profiles the worst-case list depends on two real counts, and rounding them to a grid reduces it to an average of at most three lists from finitely many one-parameter families (\cref{lem:round,lem:tilt}).
+
+\subsection{The role of the computer}\label{sec:overview-computer}
+
+The constants of the construction (the cost table, the thresholds and the price curves) were found numerically, with the help of a factor-revealing linear program. They play no role in the proof except through a finite list of inequalities that we verify exactly. The reduction from the continuum of inputs to finitely many inequalities is entirely mathematical: monotonicity and concavity reduce every test to finitely many corners; piecewise polynomial expressions are certified through nonnegative Bernstein coefficients; and all arithmetic is done with integers and exact rationals with directed rounding. \Cref{fig:roadmap} shows the logical structure of the proof.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  n/.style={rectangle,rounded corners=3pt,draw=ink,fill=softer,thick,align=center,font=\footnotesize,inner sep=4pt,minimum height=9mm},
+  c/.style={rectangle,rounded corners=3pt,draw=accent,fill=accent!8,thick,align=center,font=\footnotesize,inner sep=4pt,minimum height=9mm},
+  a/.style={-{Latex},thick,gray}]
+\node[n] (thm) at (0,0) {\cref{thm:main}\\$\E[\ALG]\ge0.6\,\OPT$};
+\node[n] (game) at (-4.4,-1.7) {row game and minimax\\(\cref{sec:reduction})};
+\node[n] (prop) at (2.8,-1.7) {per-arrival feasibility\\(\cref{prop:capacity})};
+\node[n] (scan) at (-6.3,-3.6) {scan lemma\\(\cref{lem:posterior})};
+\node[n] (pot) at (-2.6,-3.6) {potential, mean bounds\\(\cref{sec:potential})};
+\node[n] (fix) at (1.1,-3.6) {intervals + fixed point\\(\cref{lem:fixed})};
+\node[n] (maj) at (5.3,-3.6) {majorization\\(\cref{lem:maj})};
+\node[c] (endp) at (-2.6,-5.5) {interval tests (E1)--(E3)\\(\cref{app:endpoints})};
+\node[n] (conc) at (1.1,-5.5) {price curves on regions\\(\cref{sec:concentration})};
+\node[n] (interp) at (5.7,-5.5) {rounding counts\\(\cref{lem:round,lem:tilt})};
+\node[c] (marked) at (3.4,-7.3) {marked continuation checks\\(\cref{app:marked})};
+\draw[a] (game) -- (thm); \draw[a] (prop) -- (thm);
+\draw[a] (scan) -- (game); \draw[a] (pot) -- (game);
+\draw[a] (fix) -- (prop); \draw[a] (maj) -- (prop);
+\draw[a] (endp) -- (fix); \draw[a] (conc) -- (fix);
+\draw[a] (interp) -- (conc); \draw[a] (maj) -- (conc);
+\draw[a] (marked) -- (conc); \draw[a] (marked) -- (interp);
+\draw[a] (scan) -- (pot);
+\end{tikzpicture}
+\caption{Structure of the proof. Orange boxes are verified entirely by exact computation; the steps ``price curves on regions'' and ``rounding counts'' also use computed facts (region covers and the price and fee inequalities, \ref{V3}--\ref{V4}). All arrows are mathematical arguments given in the paper.}
+\label{fig:roadmap}
+\end{figure}

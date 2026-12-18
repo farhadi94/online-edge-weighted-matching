@@ -1,0 +1,48 @@
+\section{Data encoding and exact arithmetic}\label{app:integer}
+
+This appendix records the conventions needed to audit the verifier. The checks use Python~3 with assertions enabled and a C++20 compiler with signed 128-bit integers. They use neither an optimization solver nor any floating point decision.
+
+\paragraph{Inputs.} The cost file \ttt{certificate/algorithm/posterior-opponent.txt} begins with $11,4,20$: the numbers of exposure intervals, key classes and mesh intervals. Exposure knots and class boundaries have denominator $10^4$. The twelve baselines $a_q$, followed by all $2016$ cost entries, have denominator $10^9$; the entries are ordered by exposure knot, class, rival bit and mesh point, with the mesh point varying fastest. The interval checker uses arbitrary precision integers and rationals. It rounds lower bounds on scores down to units of $10^{-14}$ and enlarges coordinate intervals outwards in units of $10^{-10}$, measuring coverage in mesh indices. It bounds $\ell(q)=1-e^{-q}$ from below using the degree-18 Taylor polynomial of $e^q$.
+
+Write $E=10^8$ and $P=10^{12}$. Each fixed box line gives $h,H,H_-,l,m,U,V,\alpha,\beta$ with denominator $E$. A line of a \ttt{.cells} file gives $a,b,\omega$ in units of $1/32$, followed by the coefficients of $\alpha,\beta$ (alternately: constants, then the coefficients of $R$, then those of $U$) with denominator $10^9$. The corresponding \ttt{.txt} file gives $\omega,j,k_0,k_1,t_0,t_1,p_0,p_1,f,c$, where $j$ is the case index; the three count fields have denominator $32$, the selection probabilities and the allowance rate have denominator $E$, the two prices have denominator $P$, and the tilting coefficient $c$ has denominator $100$.
+
+\paragraph{Integer widths.} Put $i=32k_0$, $k=32k_1$, $T=Et$ and $e=100g$. For cases $j=0,1,2$ use
+\[
+\begin{array}{lll}
+\toprule
+ &K&D_0\\
+\midrule
+\ttt{bank}&2829i+7700k+32\cdot(0,529,10529)_j&95E-(123,100,0)_j\, T\\
+\ttt{small}&3000i+7000k+32\cdot(0,0,10000)_j&87E-(100,100,0)_j\, T\\
+\bottomrule
+\end{array}
+\]
+(indexing the triples from zero), and for $j=3$ use $K=ei+(100-e)k$ and $D_0=E-T$. Then $H_k=3200D_0/(EK)$, and all rival widths are integers in units of $1/(EK)$ by~\eqref{eq:list}. The leading width is the remainder after the other widths. For fixed boxes set $K=1$ and place the varying rival first. In both constructions the widths after the first vary proportionally along a segment.
+
+\paragraph{Position masses.} Let $n'$ be the number of listed rivals, including any width that vanishes at only one endpoint. Conditional on having $j$ predecessors among them, the key of the tested vertex is the $(j+1)$-st order statistic of $n'+1$ uniforms, so its mass in a class interval $[a,b]$ is
+\[
+ \Pr\big(\mathrm{Bin}(n'+1,b)\ge j+1\big)+\Pr\big(\mathrm{Bin}(n'+1,1-a)\ge n'+1-j\big)-1 ,
+\]
+and each $j$ has probability $1/(n'+1)$. The two binomial tails are computed by Bernoulli convolution with outputs rounded down in units of $1/W_0$, $W_0=2^{54}$; then one is subtracted, the result is clipped below at zero and divided by $n'+1$ rounding down. Denote the resulting joint rank and class probability by $P_{n',j}$.
+
+Rivals of equal width along the whole path are grouped, keeping the first rival separate. Given $j$, the predecessors form a uniform subset. For group sizes $m_l$ and counts $k_l$ with sum $j$, the conditional composition probability satisfies
+\[
+ H(0)=1,\qquad H(k)=\sum_{l:\,k_l>0}H(k-\mathbf e_l)\,\frac{m_l-k_l+1}{n'-j+1},
+\]
+by conditioning on the first $j-1$ draws and the type of the last. For a new rival in group $l$, the mass $H(k)P_{n',j}$ is divided between the bits $1$ and $0$ in proportions $k_l/m_l$ and $1-k_l/m_l$. For a rival outside the list one uses
+\[
+ H(k)P_{n'+1,j+1}\frac{j+1}{n'+1}\qquad\text{and}\qquad H(k)P_{n'+1,j}\frac{n'-j+1}{n'+1}
+\]
+respectively, obtained by inserting the extra rival into a uniform permutation. All nonnegative probability computations are rounded down at every division.
+
+\paragraph{Fewer positions.} The checker may express a predecessor-mass path as a mixture of two paths on a coarser grid. The contribution of the first rival is kept unchanged. Let $u_0,u_1$ be the total remaining widths at the two segment endpoints in the integer units above; the selected remaining widths are the same fraction of these totals at both endpoints. For a positive common divisor $d=\gcd\big(u_0,u_1,(u_0-u_1)/(T_1-T_0)\big)$ the checker verifies that the selected pair is $(u_0s/d,u_1s/d)$ for an integer $0\le s\le d$, brackets $s$ by two grid integers, and divides the probability with the linear interpolation weights, rounding down. These weights work for every $t$ in the segment, and the divisor gives integer positions at every integer subdivision of $t$. The grid has at most $81$ points for fixed boxes and $71$ for \ttt{bank}; no compression is needed for \ttt{small}. At a fixed class, bit and mesh point, each term $Y_{ijr}$ is concave in its endpoint predecessor mass by the same perspective argument, since~\eqref{eq:tilt} is affine; so the two bracketing paths give a lower bound. The old laws can be copied to each path before minimizing, and no actual order needs to realize the bracketing masses.
+
+Equal paths with the same class and bit are combined. Paths of weight below $64/W_0$ for every new rival may be dropped: the missing mass for each new rival is one minus its retained lower weights, and it is charged $-3$ in each sum $Y_k$, since each true term is at least $-1$ and at most three occur. The affine part $A_k$ is included in full.
+
+\paragraph{Scores and supports.} Scores use the denominator $D=2^{44}$, and exposure coordinates the denominator $1024E$, which allows ten bisections without rounding; subdivisions of $t$ split at interior integers $T$. The lower mean bound is computed by $v\gets D$ and then $v\gets D+\lfloor vq/j\rfloor$ for $j=28,27,\dots,1$, which gives $\ell(q)\ge1-\lceil D^2/v\rceil/D$; the upper bound $u$ is rounded up. Both outward roundings of the price chord are used in units of $1/D$. Old costs and gains are rounded down; new costs and their weighted expectations up; the old baseline coefficient up and the new one down. The affine part $A_k$ is computed at $X=0,1$ with the adverse rounding for each signed term and interpolated. In the tilted old-rival mixture the probability of flipping the bit from $I_B$ is $ctx$ at bit zero and $ct(1-t-x)$ at bit one; it is rounded down, and one unit is added back when the change of the rounded cost is negative, which bounds the interpolated old cost from below.
+
+For $S=EK$ write $\hat x=Sx$ and $\hat t=St$. At mesh index $j$ set $A=\min\{\hat tj,\ \hat x(N-j),\ \hat xj/\eta\}$ (omitting the last term if $\eta=0$); then $9A$ is an integer. The gain is $(\hat t(N-j)+A)/(NS)$. The two marked branches have integer masses $9\hat x$ and $9(S-\hat x)$ and weighted mesh indices $9(\hat xj+A)$ and $9((S-\hat x)j+\hat t(N-j))$. For a mass $m>0$ and weighted index $r=mi+k$ the weighted cost before division by $9S$ is $(m-k)G_i+kG_{i+1}$; a zero mass contributes zero.
+
+A lower convex envelope is computed by scanning from left to right and removing the middle point of every consecutive triple whose slopes fail to increase; each surviving segment is interpolated from its left value with the slope rounded down. The two parts of~\eqref{eq:split} are accumulated at mesh points, divided by $W_0$ rounding down, and the affine bounds are added. Supports of the lower hulls of the rounded values may round intercept and slope down, since the arguments are nonnegative. The checker evaluates~\eqref{eq:finalcoeff} by integer addition. At $t_0=0$ the pure left coefficient is exactly zero (the gain and price vanish, the old rival is $B$, $q'=q$, $X'=X$ and the posterior is unchanged), and this zero is entered directly.
+
+\paragraph{Arithmetic ranges.} The C++ checker uses signed 64-bit integers and signed 128-bit products. It enforces $K\le6\cdot10^6$ and $n'<370$. The numerator for rounding the bit-flip probability is at most $400DKE^2/4<1.06\cdot10^{38}<2^{127}-1$, since $t(1-t)\le\frac14$. The numerator of the fixed box price is at most $PE^3=10^{36}$. The two weighted branch indices are at most $9NEK\le1.08\cdot10^{17}$. Probability products are bounded by $W_0^2$, exposure interpolation products by $2\cdot10^{34}$, and order-weighted sums by $100DW_0$. In score units each raw sum of three terms has absolute value at most $6D+6$ and the affine endpoint sums are bounded by $7D$. Even allowing $32D$ for each accumulated hull value, the slope comparisons, support numerators and sums of support evaluations fit in 64 bits. The four parallel workers partition each input file.
